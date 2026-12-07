@@ -5,7 +5,7 @@ import net.blay09.mods.replikaentropie.api.crane.CraneHandlerRegistry;
 import net.blay09.mods.replikaentropie.api.crane.CraneTransfer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
@@ -111,7 +111,7 @@ public class CraneBlockEntity extends BlockEntity {
         if (transferTicks == BLOCK_PICKUP_START) {
             level.playSound(null, worldPosition, SoundEvents.ITEM_PICKUP, SoundSource.BLOCKS, 0.5f, 0.8f);
         } else if (transferTicks == BLOCK_PICKUP_END) {
-            level.playSound(null, worldPosition, carriedState.getSoundType().getFallSound(), SoundSource.BLOCKS, 0.5f, 1f);
+            carriedState.getSounds(level).fallSound().ifPresent(sound -> level.playSound(null, worldPosition, sound, SoundSource.BLOCKS, 0.5f, 1f));
         }
         if (transferTicks < TRANSFER_TICKS) {
             return;
@@ -120,7 +120,8 @@ public class CraneBlockEntity extends BlockEntity {
         final var targetPos = returningToSource ? getSourcePos() : getDestinationPos();
         if (tryPlaceCarriedBlock(targetPos)) {
             final boolean placedAtDestination = !returningToSource;
-            level.playSound(null, worldPosition, carriedState.getSoundType().getFallSound(), SoundSource.BLOCKS, 0.5f, 1f);
+            carriedState.getSounds(level).fallSound().ifPresent(sound -> level.playSound(null, worldPosition, sound, SoundSource.BLOCKS, 0.5f, 1f));
+
             clearCarriedBlock();
             if (placedAtDestination) {
                 startArmReturn();
@@ -268,7 +269,7 @@ public class CraneBlockEntity extends BlockEntity {
     }
 
     @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+    public CompoundTag getUpdateTag(HolderGetter.Provider registries) {
         return BalmBlockEntityUtils.createUpdateTag(registries, this::writeUpdateTag);
     }
 

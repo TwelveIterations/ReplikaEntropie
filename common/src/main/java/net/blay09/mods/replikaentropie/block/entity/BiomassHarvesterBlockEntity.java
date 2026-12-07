@@ -11,7 +11,7 @@ import net.blay09.mods.replikaentropie.menu.BiomassHarvesterMenu;
 import net.blay09.mods.replikaentropie.power.MakeshiftPsu;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
@@ -68,8 +68,8 @@ public class BiomassHarvesterBlockEntity extends BlockEntity implements BalmCont
         @Override
         public int get(int index) {
             return switch (index) {
-                case BiomassHarvesterMenu.DATA_CURRENT_POWER -> energyStorage.getEnergy();
-                case BiomassHarvesterMenu.DATA_MAX_POWER -> energyStorage.getCapacity();
+                case BiomassHarvesterMenu.DATA_CURRENT_POWER -> Math.toIntExact(energyStorage.getEnergy());
+                case BiomassHarvesterMenu.DATA_MAX_POWER -> Math.toIntExact(energyStorage.getCapacity());
                 case BiomassHarvesterMenu.DATA_OVERHEATED -> energyStorage.isOverheated(level) ? 1 : 0;
                 default -> 0;
             };
@@ -189,7 +189,7 @@ public class BiomassHarvesterBlockEntity extends BlockEntity implements BalmCont
     }
 
     @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+    public CompoundTag getUpdateTag(HolderGetter.Provider registries) {
         return BalmBlockEntityUtils.createUpdateTag(registries, this::saveAdditional);
     }
 

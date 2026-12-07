@@ -2,7 +2,7 @@ package net.blay09.mods.replikaentropie.client.gui;
 
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
@@ -19,22 +19,22 @@ public class ExtendedGuiGraphics {
         topSliceHeight = Math.min(topSliceHeight, height / 2);
         bottomSliceHeight = Math.min(bottomSliceHeight, height / 2);
         if (width == uWidth && height == vHeight) {
-            guiGraphics.blit(RenderPipelines.GUI_TEXTURED, atlasLocation, x, y, textureX, textureY, width, height, 256, 256);
+            guiGraphics.blit(GuiPipeline.TEXTURED, atlasLocation, x, y, textureX, textureY, width, height, 256, 256);
         } else if (height == vHeight) {
-            guiGraphics.blit(RenderPipelines.GUI_TEXTURED, atlasLocation, x, y, textureX, textureY, leftSliceWidth, height, 256, 256);
+            guiGraphics.blit(GuiPipeline.TEXTURED, atlasLocation, x, y, textureX, textureY, leftSliceWidth, height, 256, 256);
             blitRepeatingTiling(guiGraphics, atlasLocation, x + leftSliceWidth, y, width - rightSliceWidth - leftSliceWidth, height, textureX + leftSliceWidth, textureY, uWidth - rightSliceWidth - leftSliceWidth, vHeight);
-            guiGraphics.blit(RenderPipelines.GUI_TEXTURED, atlasLocation, x + width - rightSliceWidth, y, textureX + uWidth - rightSliceWidth, textureY, rightSliceWidth, height, 256, 256);
+            guiGraphics.blit(GuiPipeline.TEXTURED, atlasLocation, x + width - rightSliceWidth, y, textureX + uWidth - rightSliceWidth, textureY, rightSliceWidth, height, 256, 256);
         } else if (width == uWidth) {
-            guiGraphics.blit(RenderPipelines.GUI_TEXTURED, atlasLocation, x, y, textureX, textureY, width, topSliceHeight, 256, 256);
+            guiGraphics.blit(GuiPipeline.TEXTURED, atlasLocation, x, y, textureX, textureY, width, topSliceHeight, 256, 256);
             blitRepeatingTiling(guiGraphics, atlasLocation, x, y + topSliceHeight, width, height - bottomSliceHeight - topSliceHeight, textureX, textureY + topSliceHeight, uWidth, vHeight - bottomSliceHeight - topSliceHeight);
-            guiGraphics.blit(RenderPipelines.GUI_TEXTURED, atlasLocation, x, y + height - bottomSliceHeight, textureX, textureY + vHeight - bottomSliceHeight, width, bottomSliceHeight, 256, 256);
+            guiGraphics.blit(GuiPipeline.TEXTURED, atlasLocation, x, y + height - bottomSliceHeight, textureX, textureY + vHeight - bottomSliceHeight, width, bottomSliceHeight, 256, 256);
         } else {
-            guiGraphics.blit(RenderPipelines.GUI_TEXTURED, atlasLocation, x, y, textureX, textureY, leftSliceWidth, topSliceHeight, 256, 256);
+            guiGraphics.blit(GuiPipeline.TEXTURED, atlasLocation, x, y, textureX, textureY, leftSliceWidth, topSliceHeight, 256, 256);
             blitRepeatingTiling(guiGraphics, atlasLocation, x + leftSliceWidth, y, width - rightSliceWidth - leftSliceWidth, topSliceHeight, textureX + leftSliceWidth, textureY, uWidth - rightSliceWidth - leftSliceWidth, topSliceHeight);
-            guiGraphics.blit(RenderPipelines.GUI_TEXTURED, atlasLocation, x + width - rightSliceWidth, y, textureX + uWidth - rightSliceWidth, textureY, rightSliceWidth, topSliceHeight, 256, 256);
-            guiGraphics.blit(RenderPipelines.GUI_TEXTURED, atlasLocation, x, y + height - bottomSliceHeight, textureX, textureY + vHeight - bottomSliceHeight, leftSliceWidth, bottomSliceHeight, 256, 256);
+            guiGraphics.blit(GuiPipeline.TEXTURED, atlasLocation, x + width - rightSliceWidth, y, textureX + uWidth - rightSliceWidth, textureY, rightSliceWidth, topSliceHeight, 256, 256);
+            guiGraphics.blit(GuiPipeline.TEXTURED, atlasLocation, x, y + height - bottomSliceHeight, textureX, textureY + vHeight - bottomSliceHeight, leftSliceWidth, bottomSliceHeight, 256, 256);
             blitRepeatingTiling(guiGraphics, atlasLocation, x + leftSliceWidth, y + height - bottomSliceHeight, width - rightSliceWidth - leftSliceWidth, bottomSliceHeight, textureX + leftSliceWidth, textureY + vHeight - bottomSliceHeight, uWidth - rightSliceWidth - leftSliceWidth, bottomSliceHeight);
-            guiGraphics.blit(RenderPipelines.GUI_TEXTURED, atlasLocation, x + width - rightSliceWidth, y + height - bottomSliceHeight, textureX + uWidth - rightSliceWidth, textureY + vHeight - bottomSliceHeight, rightSliceWidth, bottomSliceHeight, 256, 256);
+            guiGraphics.blit(GuiPipeline.TEXTURED, atlasLocation, x + width - rightSliceWidth, y + height - bottomSliceHeight, textureX + uWidth - rightSliceWidth, textureY + vHeight - bottomSliceHeight, rightSliceWidth, bottomSliceHeight, 256, 256);
             blitRepeatingTiling(guiGraphics, atlasLocation, x, y + topSliceHeight, leftSliceWidth, height - bottomSliceHeight - topSliceHeight, textureX, textureY + topSliceHeight, leftSliceWidth, vHeight - bottomSliceHeight - topSliceHeight);
             blitRepeatingTiling(guiGraphics, atlasLocation, x + leftSliceWidth, y + topSliceHeight, width - rightSliceWidth - leftSliceWidth, height - bottomSliceHeight - topSliceHeight, textureX + leftSliceWidth, textureY + topSliceHeight, uWidth - rightSliceWidth - leftSliceWidth, vHeight - bottomSliceHeight - topSliceHeight);
             blitRepeatingTiling(guiGraphics, atlasLocation, x + width - rightSliceWidth, y + topSliceHeight, rightSliceWidth, height - bottomSliceHeight - topSliceHeight, textureX + uWidth - rightSliceWidth, textureY + topSliceHeight, rightSliceWidth, vHeight - bottomSliceHeight - topSliceHeight);
@@ -49,7 +49,7 @@ public class ExtendedGuiGraphics {
             int blitWidth = Math.min(sourceWidth, width - dx);
             for (int dy = 0; dy < height; dy += sourceHeight) {
                 int blitHeight = Math.min(sourceHeight, height - dy);
-                guiGraphics.blit(RenderPipelines.GUI_TEXTURED, atlasLocation, x + dx, y + dy, uOffset, vOffset, blitWidth, blitHeight, 256, 256);
+                guiGraphics.blit(GuiPipeline.TEXTURED, atlasLocation, x + dx, y + dy, uOffset, vOffset, blitWidth, blitHeight, 256, 256);
             }
         }
     }

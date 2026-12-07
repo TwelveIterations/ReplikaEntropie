@@ -1,6 +1,5 @@
 package net.blay09.mods.replikaentropie.block;
 
-import com.mojang.serialization.MapCodec;
 import net.blay09.mods.replikaentropie.block.entity.FunnelBlockEntity;
 import net.blay09.mods.replikaentropie.block.entity.ModBlockEntities;
 import net.minecraft.core.BlockPos;
@@ -41,9 +40,9 @@ public class FunnelBlock extends HopperBlock {
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
         if (level instanceof ServerLevel serverLevel && level.getBlockEntity(pos) instanceof FunnelBlockEntity funnel) {
             final var fluid = Objects.requireNonNull(funnel.getFluidTank()).getFluid(0);
-            if (fluid.isSame(Fluids.LAVA)) {
+            if (fluid == Fluids.LAVA) {
                 serverLevel.sendParticles(ParticleTypes.FALLING_LAVA, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 4, 0.25f, 0.25f, 0.25f, 0);
-            } else if (fluid.isSame(Fluids.EMPTY)) {
+            } else if (fluid == Fluids.EMPTY) {
                 serverLevel.sendParticles(ParticleTypes.ASH, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 4, 0.25f, 0.25f, 0.25f, 0);
             } else {
                 serverLevel.sendParticles(ParticleTypes.SPLASH, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 4, 0.25f, 0.25f, 0.25f, 0);

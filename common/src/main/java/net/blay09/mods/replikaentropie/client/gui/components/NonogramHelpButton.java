@@ -4,7 +4,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
@@ -25,7 +25,7 @@ public class NonogramHelpButton extends Button {
     }
 
     @Override
-    protected void extractContents(GuiGraphicsExtractor graphics, int i, int i1, float v) {
-        graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, getX(), getY(), 37, 136, 16, 16, 256, 256);
+    protected void extractContents(GuiGraphicsExtractor graphics) {
+        graphics.blit(GuiPipeline.TEXTURED, TEXTURE, getX(), getY(), 37, 136, 16, 16, 256, 256);
     }
 }

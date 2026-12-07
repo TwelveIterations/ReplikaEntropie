@@ -32,18 +32,18 @@ public class FluidTankDisplay {
         return mouseX >= x && mouseX < x + width && mouseY >= y && mouseY < y + height;
     }
 
-    public boolean extractTooltip(GuiGraphicsExtractor graphics, Font font, int leftPos, int topPos, int mouseX, int mouseY, int amount, int capacity) {
-        if (isHovering(leftPos, topPos, mouseX, mouseY)) {
-            graphics.setTooltipForNextFrame(font, Component.translatable("gui.replikaentropie.fluid_tank", fluidName, amount, capacity), mouseX, mouseY);
+    public boolean extractTooltip(GuiGraphicsExtractor graphics, Font font, int leftPos, int topPos, int amount, int capacity) {
+        if (isHovering(leftPos, topPos, graphics.mouseX(), graphics.mouseY())) {
+            graphics.setTooltipForNextFrame(font, Component.translatable("gui.replikaentropie.fluid_tank", fluidName, amount, capacity), graphics.mouseX(), graphics.mouseY());
             return true;
         }
 
         return false;
     }
 
-    public boolean extractFullTooltip(GuiGraphicsExtractor graphics, Font font, int leftPos, int topPos, int mouseX, int mouseY) {
-        if (isHovering(leftPos, topPos, mouseX, mouseY)) {
-            graphics.setTooltipForNextFrame(font, Component.translatable("gui.replikaentropie.fluid_tank.full", fluidName), mouseX, mouseY);
+    public boolean extractFullTooltip(GuiGraphicsExtractor graphics, Font font, int leftPos, int topPos) {
+        if (isHovering(leftPos, topPos, graphics.mouseX(), graphics.mouseY())) {
+            graphics.setTooltipForNextFrame(font, Component.translatable("gui.replikaentropie.fluid_tank.full", fluidName), graphics.mouseX(), graphics.mouseY());
             return true;
         }
 

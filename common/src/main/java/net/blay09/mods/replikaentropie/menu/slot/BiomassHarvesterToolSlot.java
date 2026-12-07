@@ -22,7 +22,7 @@ public class BiomassHarvesterToolSlot extends Slot {
     private int currentIconIndex;
 
     public BiomassHarvesterToolSlot(Container container, int slot, int x, int y) {
-        super(container, slot, x, y);
+        super(container, slot, x, y, Section.INPUT);
     }
 
     @Override

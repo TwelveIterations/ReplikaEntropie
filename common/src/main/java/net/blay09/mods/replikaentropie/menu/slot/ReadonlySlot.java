@@ -6,8 +6,8 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
 public class ReadonlySlot extends Slot {
-    public ReadonlySlot(Container container, int slot, int x, int y) {
-        super(container, slot, x, y);
+    public ReadonlySlot(Container container, int slot, int x, int y, Section section) {
+        super(container, slot, x, y, section);
     }
 
     @Override

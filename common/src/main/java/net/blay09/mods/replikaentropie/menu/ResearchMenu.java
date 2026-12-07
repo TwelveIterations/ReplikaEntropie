@@ -13,16 +13,16 @@ import net.blay09.mods.replikaentropie.menu.slot.ResearchCostSlot;
 import net.blay09.mods.replikaentropie.menu.slot.ResearchEntrySlot;
 import net.blay09.mods.replikaentropie.registry.ModDynamicRegistries;
 import net.blay09.mods.replikaentropie.registry.Research;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.chat.Component;
-import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.Identifier;
-import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.ByIdMap;
-import net.minecraft.util.Mth;
 import net.minecraft.util.Prediction;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -34,8 +34,8 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Objects;
 import java.util.Locale;
+import java.util.Objects;
 import java.util.function.IntFunction;
 
 public class ResearchMenu extends AbstractContainerMenu {
@@ -179,7 +179,9 @@ public class ResearchMenu extends AbstractContainerMenu {
         final var entry = buttonId >= 0 && buttonId < researchEntries.size() ? researchEntries.get(buttonId) : null;
         if (entry != null) {
             if (entry.state() == MenuResearchState.AVAILABLE) {
-                final var research = entry.research();
+                final var researchHolder = ModDynamicRegistries.research(player.level().registryAccess())
+                        .getOrThrow(ResourceKey.create(ModDynamicRegistries.RESEARCH, entry.id()));
+                final var research = researchHolder.value();
                 if (research.dataCost() > 0) {
                     Analyzer.getManager(player).grantData(player, -research.dataCost());
                 }
@@ -194,7 +196,7 @@ public class ResearchMenu extends AbstractContainerMenu {
                     inventory.clearOrCountMatchingItems(it -> it.is(ModItems.fragments.asItem()), false, research.fragmentsCost(), inventory);
                 }
                 player.inventoryMenu.broadcastChanges();
-                ResearchManagers.updateResearch(player, entry.id(), ResearchState.IN_PROGRESS);
+                ResearchManagers.updateResearch(player, researchHolder, ResearchState.IN_PROGRESS);
                 openNonogram(player, entry);
             } else if (entry.state() == MenuResearchState.IN_PROGRESS) {
                 openNonogram(player, entry);
@@ -234,7 +236,9 @@ public class ResearchMenu extends AbstractContainerMenu {
                 final var nonogramState = ResearchManagers.getNonogramState(player, researchId)
                         .map(resolvedNonogram::ensureState)
                         .orElseGet(resolvedNonogram::createState);
-                return new NonogramResearchMenu(containerId, inventory, resolvedNonogram, nonogramState, researchId);
+                final var research = ModDynamicRegistries.research(player.level().registryAccess())
+                        .getOrThrow(ResourceKey.create(ModDynamicRegistries.RESEARCH, researchId));
+                return new NonogramResearchMenu(containerId, inventory, resolvedNonogram, nonogramState, research);
             }
 
             @Override
@@ -282,7 +286,7 @@ public class ResearchMenu extends AbstractContainerMenu {
         final var biomass = research.biomassCost();
         final var fragments = research.fragmentsCost();
         dataCostSlot.setCost(statefulEntry.state().requiresPayment() ? data : 0);
-        dataCostSlot.setAvailable(Mth.clamp(dataCollected, 0, data));
+        dataCostSlot.setAvailable(Math.clamp(dataCollected, 0, data));
         scrapCostSlot.setCost(statefulEntry.state().requiresPayment() ? scrap : 0);
         scrapCostSlot.setAvailable(playerInventory.countItem(ModItems.scrap.asItem()));
         biomassCostSlot.setCost(statefulEntry.state().requiresPayment() ? biomass : 0);

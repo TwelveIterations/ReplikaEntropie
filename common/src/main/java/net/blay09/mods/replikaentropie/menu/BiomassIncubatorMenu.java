@@ -3,9 +3,8 @@ package net.blay09.mods.replikaentropie.menu;
 import net.blay09.mods.replikaentropie.block.entity.BiomassIncubatorBlockEntity;
 import net.blay09.mods.replikaentropie.menu.slot.IngredientSlot;
 import net.blay09.mods.replikaentropie.power.MakeshiftPsu;
-import net.blay09.mods.replikaentropie.util.QuickMove;
+import net.blay09.mods.balm.world.inventory.QuickMove;
 import net.blay09.mods.replikaentropie.tag.ModItemTags;
-import net.minecraft.util.Mth;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
@@ -52,22 +51,22 @@ public class BiomassIncubatorMenu extends AbstractContainerMenu implements Makes
 
         addSlot(new IngredientSlot(container, 0, 45, 80, Ingredient.of(Items.WATER_BUCKET)));
 
-        addSlot(new Slot(container, 1, 80, 37));
-        addSlot(new Slot(container, 2, 80, 63));
+        addSlot(new Slot(container, 1, 80, 37, Slot.Section.CONTAINER));
+        addSlot(new Slot(container, 2, 80, 63, Slot.Section.CONTAINER));
 
-        addSlot(new Slot(container, 3, 115, 26));
-        addSlot(new Slot(container, 4, 115, 44));
-        addSlot(new Slot(container, 5, 115, 62));
-        addSlot(new Slot(container, 6, 115, 80));
+        addSlot(new Slot(container, 3, 115, 26, Slot.Section.CONTAINER));
+        addSlot(new Slot(container, 4, 115, 44, Slot.Section.CONTAINER));
+        addSlot(new Slot(container, 5, 115, 62, Slot.Section.CONTAINER));
+        addSlot(new Slot(container, 6, 115, 80, Slot.Section.CONTAINER));
 
         for (int i = 0; i < 3; i++) {
             for (int j = 0; j < 9; ++j) {
-                addSlot(new Slot(inventory, j + i * 9 + 9, 8 + j * 18, 121 + i * 18));
+                addSlot(new Slot(inventory, j + i * 9 + 9, 8 + j * 18, 121 + i * 18, Slot.Section.INVENTORY));
             }
         }
 
         for (int i = 0; i < 9; i++) {
-            addSlot(new Slot(inventory, i, 8 + i * 18, 179));
+            addSlot(new Slot(inventory, i, 8 + i * 18, 179, Slot.Section.HOTBAR));
         }
 
         quickMove = QuickMove.create(this, this::moveItemStackTo)
@@ -128,7 +127,7 @@ public class BiomassIncubatorMenu extends AbstractContainerMenu implements Makes
             return 0f;
         }
 
-        return Mth.clamp(data.get(DATA_CURRENT_POWER) / (float) maxPower, 0f, 1f);
+        return Math.clamp(data.get(DATA_CURRENT_POWER) / (float) maxPower, 0f, 1f);
     }
 
     public int getCurrentPower() {

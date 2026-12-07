@@ -1,8 +1,8 @@
 package net.blay09.mods.replikaentropie.client.gui.components;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
@@ -23,10 +23,10 @@ public class IconButton extends Button.Plain {
     }
 
     @Override
-    protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-        super.extractContents(graphics, mouseX, mouseY, a);
+    protected void extractContents(GuiGraphicsExtractor graphics) {
+        super.extractContents(graphics);
         final var iconX = getX() + (width - iconWidth) / 2;
         final var iconY = getY() + (height - iconHeight) / 2;
-        graphics.blit(RenderPipelines.GUI_TEXTURED, iconTexture, iconX, iconY, iconU, iconV, iconWidth, iconHeight, 256, 256);
+        graphics.blit(GuiPipeline.TEXTURED, iconTexture, iconX, iconY, iconU, iconV, iconWidth, iconHeight, 256, 256);
     }
 }

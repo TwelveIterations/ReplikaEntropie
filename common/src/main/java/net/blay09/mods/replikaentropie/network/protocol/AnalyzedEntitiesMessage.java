@@ -1,7 +1,7 @@
 package net.blay09.mods.replikaentropie.network.protocol;
 
 import net.blay09.mods.replikaentropie.core.analyzer.Analyzer;
-import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -19,7 +19,7 @@ public record AnalyzedEntitiesMessage(boolean reset, List<EntityType<?>> entityT
     public static final StreamCodec<RegistryFriendlyByteBuf, AnalyzedEntitiesMessage> STREAM_CODEC = StreamCodec.composite(
             ByteBufCodecs.BOOL,
             AnalyzedEntitiesMessage::reset,
-            ByteBufCodecs.idMapper(BuiltInRegistries.ENTITY_TYPE).apply(ByteBufCodecs.list()),
+            ByteBufCodecs.registry(Registries.ENTITY_TYPE).apply(ByteBufCodecs.list()),
             AnalyzedEntitiesMessage::entityTypes,
             AnalyzedEntitiesMessage::new
     );

@@ -6,7 +6,7 @@ import net.blay09.mods.replikaentropie.menu.EntropicDataMinerMenu;
 import net.blay09.mods.replikaentropie.menu.slot.ReadonlySlot;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
@@ -33,28 +33,30 @@ public class EntropicDataMinerScreen extends AbstractContainerScreen<EntropicDat
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-        super.extractBackground(graphics, mouseX, mouseY, a);
+    public void extractBackground(GuiGraphicsExtractor graphics) {
+        super.extractBackground(graphics);
 
-        graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, leftPos, topPos, 0, 0, imageWidth, imageHeight, 256, 256);
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, LEFT_WING, leftPos - 27, topPos + 1, 24, 90);
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, LEFT_WING, leftPos - 29, topPos + 92, 28, 28);
+        graphics.blit(GuiPipeline.TEXTURED, TEXTURE, leftPos, topPos, 0, 0, imageWidth, imageHeight, 256, 256);
+        graphics.blitSprite(GuiPipeline.TEXTURED, LEFT_WING, leftPos - 27, topPos + 1, 24, 90);
+        graphics.blitSprite(GuiPipeline.TEXTURED, LEFT_WING, leftPos - 29, topPos + 92, 28, 28);
         energyBar.render(graphics, leftPos, topPos, menu.getPowerProgress());
     }
 
     @Override
-    protected void extractTooltip(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
-        if (energyBar.extractTooltip(graphics, font, leftPos, topPos, mouseX, mouseY, menu.getCurrentPower(), menu.getMaxPower())) {
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        super.extractRenderState(graphics);
+        final var hoveredSlotWidget = getHoveredSlot();
+        final var hoveredSlot = hoveredSlotWidget != null ? hoveredSlotWidget.slot() : null;
+        if (energyBar.extractTooltip(graphics, font, leftPos, topPos, menu.getCurrentPower(), menu.getMaxPower())) {
             return;
         }
 
         if (hoveredSlot instanceof ReadonlySlot && hoveredSlot.hasItem()) {
             final var itemStack = hoveredSlot.getItem();
-            graphics.setTooltipForNextFrame(font, List.of(itemStack.getHoverName()), itemStack.getTooltipImage(), mouseX, mouseY);
+            graphics.setTooltipForNextFrame(font, List.of(itemStack.getHoverName()), itemStack.getTooltipImage(), graphics.mouseX(), graphics.mouseY());
             return;
         }
 
-        super.extractTooltip(graphics, mouseX, mouseY);
     }
 
 }

@@ -4,7 +4,7 @@ import net.blay09.mods.replikaentropie.menu.slot.OutputSlot;
 import net.blay09.mods.replikaentropie.menu.slot.RecyclerSlot;
 import net.blay09.mods.replikaentropie.power.MakeshiftPsu;
 import net.blay09.mods.replikaentropie.recipe.RecyclerRecipe;
-import net.blay09.mods.replikaentropie.util.QuickMove;
+import net.blay09.mods.balm.world.inventory.QuickMove;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
@@ -52,11 +52,11 @@ public class RecyclerMenu extends AbstractContainerMenu implements MakeshiftPowe
 
         for (int i = 0; i < 3; i++) {
             for (int j = 0; j < 9; j++) {
-                addSlot(new Slot(inventory, j + i * 9 + 9, 8 + j * 18, 125 + i * 18));
+                addSlot(new Slot(inventory, j + i * 9 + 9, 8 + j * 18, 125 + i * 18, Slot.Section.INVENTORY));
             }
         }
         for (int i = 0; i < 9; i++) {
-            addSlot(new Slot(inventory, i, 8 + i * 18, 183));
+            addSlot(new Slot(inventory, i, 8 + i * 18, 183, Slot.Section.HOTBAR));
         }
 
         quickMove = QuickMove.create(this, this::moveItemStackTo)

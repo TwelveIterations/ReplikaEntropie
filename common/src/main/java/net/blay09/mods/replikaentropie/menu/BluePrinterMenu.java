@@ -4,9 +4,8 @@ import net.blay09.mods.replikaentropie.block.entity.BluePrinterBlockEntity;
 import net.blay09.mods.replikaentropie.menu.slot.IngredientSlot;
 import net.blay09.mods.replikaentropie.menu.slot.OutputSlot;
 import net.blay09.mods.replikaentropie.menu.slot.ReadonlySlot;
-import net.blay09.mods.replikaentropie.util.QuickMove;
+import net.blay09.mods.balm.world.inventory.QuickMove;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.util.Mth;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
@@ -57,7 +56,7 @@ public class BluePrinterMenu extends AbstractContainerMenu {
         for (int row = 0; row < 3; row++) {
             for (int column = 0; column < 3; column++) {
                 final int slot = BluePrinterBlockEntity.GRID_START + column + row * 3;
-                addSlot(new Slot(container, slot, 17 + column * 18, 21 + row * 18) {
+                addSlot(new Slot(container, slot, 17 + column * 18, 21 + row * 18, Slot.Section.CONTAINER) {
                     @Override
                     public void setChanged() {
                         slotsChanged(container);
@@ -67,7 +66,7 @@ public class BluePrinterMenu extends AbstractContainerMenu {
         }
 
         addSlot(new OutputSlot(container, BluePrinterBlockEntity.OUTPUT_SLOT, 139, 50));
-        addSlot(new ReadonlySlot(previewContainer, 0, 139, 25));
+        addSlot(new ReadonlySlot(previewContainer, 0, 139, 25, Slot.Section.RESULT));
 
         addStandardInventorySlots(inventory, 8, 92);
 
@@ -108,7 +107,7 @@ public class BluePrinterMenu extends AbstractContainerMenu {
             return 0f;
         }
 
-        return Mth.clamp(data.get(DATA_PROCESSING_TIME) / (float) maxProcessingTime, 0f, 1f);
+        return Math.clamp(data.get(DATA_PROCESSING_TIME) / (float) maxProcessingTime, 0f, 1f);
     }
 
     @Override

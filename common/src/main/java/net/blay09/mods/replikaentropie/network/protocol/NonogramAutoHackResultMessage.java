@@ -32,7 +32,7 @@ public record NonogramAutoHackResultMessage(int containerId, int column, int row
     public static void handle(Player player, NonogramAutoHackResultMessage message) {
         if (player.containerMenu.containerId == message.containerId
                 && player.containerMenu instanceof AbstractNonogramMenu menu) {
-            player.playSound(SoundEvents.AMETHYST_BLOCK_PLACE, 1f, (float) (0.8f + Math.random() * 0.4f));
+            SoundEvents.AMETHYST_CLUSTER.placeSound().ifPresent(sound -> player.playSound(sound, 1f, (float) (0.8f + Math.random() * 0.4f)));
             menu.mark(message.column, message.row, message.mark);
         }
     }

@@ -91,8 +91,8 @@ public class FabricatorBlockEntity extends BlockEntity implements BalmContainerP
             return switch (index) {
                 case FabricatorMenu.DATA_OUTPUT_PROCESSING_TIME -> processingTicks;
                 case FabricatorMenu.DATA_MAX_OUTPUT_PROCESSING_TIME -> OUTPUT_PROCESSING_TICKS;
-                case FabricatorMenu.DATA_CURRENT_POWER -> energyStorage.getEnergy();
-                case FabricatorMenu.DATA_MAX_POWER -> energyStorage.getCapacity();
+                case FabricatorMenu.DATA_CURRENT_POWER -> Math.toIntExact(energyStorage.getEnergy());
+                case FabricatorMenu.DATA_MAX_POWER -> Math.toIntExact(energyStorage.getCapacity());
                 case FabricatorMenu.DATA_OVERHEATED -> energyStorage.isOverheated(level) ? 1 : 0;
                 case FabricatorMenu.DATA_MISSING_SCRAP -> {
                     final var nextRecipe = resolveNextOutputRecipe();

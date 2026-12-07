@@ -136,7 +136,7 @@ public class OreVacuumItem extends Item {
         }
 
         final var furthestPos = findFurthestMatchingOreInRange(level, pos, state);
-        final var drops = Block.getDrops(level.getBlockState(furthestPos), serverLevel, furthestPos, level.getBlockEntity(furthestPos));
+        final var drops = Block.getDrops(level.getBlockState(furthestPos), serverLevel, furthestPos, level.getBlockEntity(furthestPos), player, player.getUseItem());
         final var recipe = foundRecipe.get();
         level.setBlockAndUpdate(furthestPos, recipe.emptyBlock().defaultBlockState());
 

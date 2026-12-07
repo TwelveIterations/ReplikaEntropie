@@ -2,7 +2,7 @@ package net.blay09.mods.replikaentropie.menu;
 
 import net.blay09.mods.replikaentropie.block.entity.LavaSinkBlockEntity;
 import net.blay09.mods.replikaentropie.menu.slot.IngredientSlot;
-import net.blay09.mods.replikaentropie.util.QuickMove;
+import net.blay09.mods.balm.world.inventory.QuickMove;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
@@ -32,7 +32,7 @@ public class LavaSinkMenu extends AbstractScrapGeneratorMenu {
         checkContainerSize(container, LavaSinkBlockEntity.CONTAINER_SIZE);
 
         addSlot(new IngredientSlot(container, LavaSinkBlockEntity.INPUT_SLOT, 51, 38, Ingredient.of(Items.COBBLESTONE)));
-        addSlot(new Slot(container, LavaSinkBlockEntity.BUCKET_SLOT, 110, 79) {
+        addSlot(new Slot(container, LavaSinkBlockEntity.BUCKET_SLOT, 110, 79, Slot.Section.RESULT) {
             @Override
             public boolean mayPlace(ItemStack stack) {
                 return stack.is(Items.BUCKET);

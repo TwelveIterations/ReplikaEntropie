@@ -7,7 +7,7 @@ import net.blay09.mods.replikaentropie.component.ItemDescription;
 import net.blay09.mods.replikaentropie.component.ModDataComponents;
 import net.blay09.mods.replikaentropie.item.FragmentalWasteItem;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
 import net.minecraft.world.level.material.MapColor;
 
@@ -39,91 +39,91 @@ public class ModBlocks {
     public static DeferredBlock crane;
 
     public static void initialize(BalmBlockRegistrar blocks) {
-        replikaWorkbench = blocks.register("replika_workbench", ReplikaWorkbenchBlock::new, it -> it.mapColor(MapColor.METAL).instrument(NoteBlockInstrument.IRON_XYLOPHONE).requiresCorrectToolForDrops().strength(5f, 6f).sound(SoundType.METAL))
+        replikaWorkbench = blocks.register("replika_workbench", ReplikaWorkbenchBlock::new, it -> it.mapColor(MapColor.METAL).instrument(NoteBlockInstrument.IRON_XYLOPHONE).requiresCorrectToolForDrops().strength(5f, 6f).sound(BlockSoundSets.METAL))
                 .withDefaultItem(it -> withTooltip(it, "replika_workbench"))
                 .asDeferredBlock();
 
-        entropicDataMiner = blocks.register("entropic_data_miner", EntropicDataMinerBlock::new, it -> it.mapColor(MapColor.METAL).instrument(NoteBlockInstrument.IRON_XYLOPHONE).requiresCorrectToolForDrops().strength(5f, 6f).sound(SoundType.METAL))
+        entropicDataMiner = blocks.register("entropic_data_miner", EntropicDataMinerBlock::new, it -> it.mapColor(MapColor.METAL).instrument(NoteBlockInstrument.IRON_XYLOPHONE).requiresCorrectToolForDrops().strength(5f, 6f).sound(BlockSoundSets.METAL))
                 .withDefaultItem(it -> withTooltip(it, "entropic_data_miner"))
                 .asDeferredBlock();
 
-        fabricator = blocks.register("fabricator", FabricatorBlock::new, it -> it.mapColor(MapColor.METAL).instrument(NoteBlockInstrument.IRON_XYLOPHONE).requiresCorrectToolForDrops().strength(5f, 6f).sound(SoundType.METAL))
+        fabricator = blocks.register("fabricator", FabricatorBlock::new, it -> it.mapColor(MapColor.METAL).instrument(NoteBlockInstrument.IRON_XYLOPHONE).requiresCorrectToolForDrops().strength(5f, 6f).sound(BlockSoundSets.METAL))
                 .withDefaultItem(it -> withTooltip(it, "fabricator"))
                 .asDeferredBlock();
 
-        assembler = blocks.register("assembler", AssemblerBlock::new, it -> it.mapColor(MapColor.METAL).instrument(NoteBlockInstrument.IRON_XYLOPHONE).requiresCorrectToolForDrops().strength(5f, 6f).sound(SoundType.METAL))
+        assembler = blocks.register("assembler", AssemblerBlock::new, it -> it.mapColor(MapColor.METAL).instrument(NoteBlockInstrument.IRON_XYLOPHONE).requiresCorrectToolForDrops().strength(5f, 6f).sound(BlockSoundSets.METAL))
                 .withDefaultItem(it -> withTooltip(it, "assembler"))
                 .asDeferredBlock();
 
-        wasteBarrel = blocks.register("waste_barrel", WasteBarrelBlock::new, it -> it.mapColor(MapColor.METAL).instrument(NoteBlockInstrument.IRON_XYLOPHONE).requiresCorrectToolForDrops().strength(5f, 6f).sound(SoundType.METAL))
+        wasteBarrel = blocks.register("waste_barrel", WasteBarrelBlock::new, it -> it.mapColor(MapColor.METAL).instrument(NoteBlockInstrument.IRON_XYLOPHONE).requiresCorrectToolForDrops().strength(5f, 6f).sound(BlockSoundSets.METAL))
                 .withDefaultItem()
                 .asDeferredBlock();
 
-        fragmentalWaste = blocks.register("fragmental_waste", FragmentalWasteBlock::new, it -> it.mapColor(MapColor.METAL).instrument(NoteBlockInstrument.IRON_XYLOPHONE).requiresCorrectToolForDrops().strength(5f, 0f).sound(SoundType.METAL))
+        fragmentalWaste = blocks.register("fragmental_waste", FragmentalWasteBlock::new, it -> it.mapColor(MapColor.METAL).instrument(NoteBlockInstrument.IRON_XYLOPHONE).requiresCorrectToolForDrops().strength(5f, 0f).sound(BlockSoundSets.METAL))
                 .withItem(FragmentalWasteItem::new, it -> withTooltip(it.stacksTo(1), "fragmental_waste"))
                 .asDeferredBlock();
 
-        biomassIncubator = blocks.register("biomass_incubator", BiomassIncubatorBlock::new, it -> it.mapColor(MapColor.METAL).instrument(NoteBlockInstrument.IRON_XYLOPHONE).requiresCorrectToolForDrops().strength(5f, 6f).sound(SoundType.METAL))
+        biomassIncubator = blocks.register("biomass_incubator", BiomassIncubatorBlock::new, it -> it.mapColor(MapColor.METAL).instrument(NoteBlockInstrument.IRON_XYLOPHONE).requiresCorrectToolForDrops().strength(5f, 6f).sound(BlockSoundSets.METAL))
                 .withDefaultItem(it -> withTooltip(it, "biomass_incubator"))
                 .asDeferredBlock();
 
-        biomassHarvester = blocks.register("biomass_harvester", BiomassHarvesterBlock::new, it -> it.mapColor(MapColor.METAL).instrument(NoteBlockInstrument.IRON_XYLOPHONE).requiresCorrectToolForDrops().strength(5f, 6f).sound(SoundType.METAL))
+        biomassHarvester = blocks.register("biomass_harvester", BiomassHarvesterBlock::new, it -> it.mapColor(MapColor.METAL).instrument(NoteBlockInstrument.IRON_XYLOPHONE).requiresCorrectToolForDrops().strength(5f, 6f).sound(BlockSoundSets.METAL))
                 .withDefaultItem(it -> withTooltip(it, "biomass_harvester"))
                 .asDeferredBlock();
 
-        cobblescrap = blocks.register("cobblescrap", CobblescrapBlock::new, it -> it.mapColor(MapColor.METAL).instrument(NoteBlockInstrument.IRON_XYLOPHONE).requiresCorrectToolForDrops().strength(5f, 6f).sound(SoundType.METAL))
+        cobblescrap = blocks.register("cobblescrap", CobblescrapBlock::new, it -> it.mapColor(MapColor.METAL).instrument(NoteBlockInstrument.IRON_XYLOPHONE).requiresCorrectToolForDrops().strength(5f, 6f).sound(BlockSoundSets.METAL))
                 .withDefaultItem(it -> withTooltip(it, "cobblescrap"))
                 .asDeferredBlock();
 
-        lavascrap = blocks.register("lavascrap", LavaScrapBlock::new, it -> it.mapColor(MapColor.METAL).instrument(NoteBlockInstrument.IRON_XYLOPHONE).requiresCorrectToolForDrops().strength(5f, 6f).sound(SoundType.METAL))
+        lavascrap = blocks.register("lavascrap", LavaScrapBlock::new, it -> it.mapColor(MapColor.METAL).instrument(NoteBlockInstrument.IRON_XYLOPHONE).requiresCorrectToolForDrops().strength(5f, 6f).sound(BlockSoundSets.METAL))
                 .withDefaultItem(it -> withTooltip(it, "lavascrap"))
                 .asDeferredBlock();
 
-        worldEater = blocks.register("world_eater", WorldEaterBlock::new, it -> it.mapColor(MapColor.METAL).instrument(NoteBlockInstrument.IRON_XYLOPHONE).requiresCorrectToolForDrops().strength(5f, 6f).sound(SoundType.METAL))
+        worldEater = blocks.register("world_eater", WorldEaterBlock::new, it -> it.mapColor(MapColor.METAL).instrument(NoteBlockInstrument.IRON_XYLOPHONE).requiresCorrectToolForDrops().strength(5f, 6f).sound(BlockSoundSets.METAL))
                 .withDefaultItem(it -> withTooltip(it, "world_eater"))
                 .asDeferredBlock();
 
-        fragmentalHeater = blocks.register("fragmental_heater", FragmentalHeaterBlock::new, it -> it.mapColor(MapColor.METAL).instrument(NoteBlockInstrument.IRON_XYLOPHONE).requiresCorrectToolForDrops().strength(5f, 6f).sound(SoundType.METAL))
+        fragmentalHeater = blocks.register("fragmental_heater", FragmentalHeaterBlock::new, it -> it.mapColor(MapColor.METAL).instrument(NoteBlockInstrument.IRON_XYLOPHONE).requiresCorrectToolForDrops().strength(5f, 6f).sound(BlockSoundSets.METAL))
                 .withDefaultItem(it -> withTooltip(it, "fragmental_heater"))
                 .asDeferredBlock();
 
-        fragmentAccelerator = blocks.register("fragment_accelerator", FragmentAcceleratorBlock::new, it -> it.mapColor(MapColor.METAL).instrument(NoteBlockInstrument.IRON_XYLOPHONE).requiresCorrectToolForDrops().strength(5f, 6f).sound(SoundType.METAL))
+        fragmentAccelerator = blocks.register("fragment_accelerator", FragmentAcceleratorBlock::new, it -> it.mapColor(MapColor.METAL).instrument(NoteBlockInstrument.IRON_XYLOPHONE).requiresCorrectToolForDrops().strength(5f, 6f).sound(BlockSoundSets.METAL))
                 .withDefaultItem(it -> withTooltip(it, "fragment_accelerator"))
                 .asDeferredBlock();
 
-        chaosEngine = blocks.register("chaos_engine", ChaosEngineBlock::new, it -> it.mapColor(MapColor.METAL).instrument(NoteBlockInstrument.IRON_XYLOPHONE).requiresCorrectToolForDrops().strength(5f, 6f).sound(SoundType.METAL))
+        chaosEngine = blocks.register("chaos_engine", ChaosEngineBlock::new, it -> it.mapColor(MapColor.METAL).instrument(NoteBlockInstrument.IRON_XYLOPHONE).requiresCorrectToolForDrops().strength(5f, 6f).sound(BlockSoundSets.METAL))
                 .withDefaultItem(it -> withTooltip(it, "chaos_engine"))
                 .asDeferredBlock();
 
-        recycler = blocks.register("recycler", RecyclerBlock::new, it -> it.mapColor(MapColor.METAL).instrument(NoteBlockInstrument.IRON_XYLOPHONE).requiresCorrectToolForDrops().strength(5f, 6f).sound(SoundType.METAL))
+        recycler = blocks.register("recycler", RecyclerBlock::new, it -> it.mapColor(MapColor.METAL).instrument(NoteBlockInstrument.IRON_XYLOPHONE).requiresCorrectToolForDrops().strength(5f, 6f).sound(BlockSoundSets.METAL))
                 .withDefaultItem(it -> withTooltip(it, "recycler"))
                 .asDeferredBlock();
 
-        waterSink = blocks.register("water_sink", WaterSinkBlock::new, it -> it.mapColor(MapColor.METAL).instrument(NoteBlockInstrument.IRON_XYLOPHONE).requiresCorrectToolForDrops().strength(5f, 6f).sound(SoundType.METAL))
+        waterSink = blocks.register("water_sink", WaterSinkBlock::new, it -> it.mapColor(MapColor.METAL).instrument(NoteBlockInstrument.IRON_XYLOPHONE).requiresCorrectToolForDrops().strength(5f, 6f).sound(BlockSoundSets.METAL))
                 .withDefaultItem(it -> withTooltip(it, "water_sink"))
                 .asDeferredBlock();
 
-        lavaSink = blocks.register("lava_sink", LavaSinkBlock::new, it -> it.mapColor(MapColor.METAL).instrument(NoteBlockInstrument.IRON_XYLOPHONE).requiresCorrectToolForDrops().strength(5f, 6f).sound(SoundType.METAL))
+        lavaSink = blocks.register("lava_sink", LavaSinkBlock::new, it -> it.mapColor(MapColor.METAL).instrument(NoteBlockInstrument.IRON_XYLOPHONE).requiresCorrectToolForDrops().strength(5f, 6f).sound(BlockSoundSets.METAL))
                 .withDefaultItem(it -> withTooltip(it, "lava_sink"))
                 .asDeferredBlock();
 
-        bluePrinter = blocks.register("blue_printer", BluePrinterBlock::new, it -> it.mapColor(MapColor.METAL).instrument(NoteBlockInstrument.IRON_XYLOPHONE).requiresCorrectToolForDrops().strength(5f, 6f).sound(SoundType.METAL))
+        bluePrinter = blocks.register("blue_printer", BluePrinterBlock::new, it -> it.mapColor(MapColor.METAL).instrument(NoteBlockInstrument.IRON_XYLOPHONE).requiresCorrectToolForDrops().strength(5f, 6f).sound(BlockSoundSets.METAL))
                 .withDefaultItem(it -> withTooltip(it, "blue_printer"))
                 .asDeferredBlock();
 
-        solarSink = blocks.register("solar_sink", SolarSinkBlock::new, it -> it.mapColor(MapColor.METAL).instrument(NoteBlockInstrument.IRON_XYLOPHONE).requiresCorrectToolForDrops().strength(5f, 6f).sound(SoundType.METAL))
+        solarSink = blocks.register("solar_sink", SolarSinkBlock::new, it -> it.mapColor(MapColor.METAL).instrument(NoteBlockInstrument.IRON_XYLOPHONE).requiresCorrectToolForDrops().strength(5f, 6f).sound(BlockSoundSets.METAL))
                 .withDefaultItem(it -> withTooltip(it, "solar_sink"))
                 .asDeferredBlock();
 
-        fragmentedSun = blocks.register("fragmented_sun", FragmentedSunBlock::new, it -> it.mapColor(MapColor.COLOR_YELLOW).instrument(NoteBlockInstrument.BELL).strength(0f, 0f).sound(SoundType.AMETHYST).lightLevel(_ -> 15))
+        fragmentedSun = blocks.register("fragmented_sun", FragmentedSunBlock::new, it -> it.mapColor(MapColor.COLOR_YELLOW).instrument(NoteBlockInstrument.BELL).strength(0f, 0f).sound(BlockSoundSets.AMETHYST_CLUSTER).lightLevel(_ -> 15))
                 .withDefaultItem()
                 .asDeferredBlock();
 
-        funnel = blocks.register("funnel", FunnelBlock::new, it -> it.mapColor(MapColor.METAL).instrument(NoteBlockInstrument.IRON_XYLOPHONE).requiresCorrectToolForDrops().strength(5f, 6f).sound(SoundType.METAL))
+        funnel = blocks.register("funnel", FunnelBlock::new, it -> it.mapColor(MapColor.METAL).instrument(NoteBlockInstrument.IRON_XYLOPHONE).requiresCorrectToolForDrops().strength(5f, 6f).sound(BlockSoundSets.METAL))
                 .withDefaultItem(it -> withTooltip(it, "funnel"))
                 .asDeferredBlock();
 
-        crane = blocks.register("crane", CraneBlock::new, it -> it.mapColor(MapColor.METAL).instrument(NoteBlockInstrument.IRON_XYLOPHONE).requiresCorrectToolForDrops().strength(5f, 6f).sound(SoundType.METAL))
+        crane = blocks.register("crane", CraneBlock::new, it -> it.mapColor(MapColor.METAL).instrument(NoteBlockInstrument.IRON_XYLOPHONE).requiresCorrectToolForDrops().strength(5f, 6f).sound(BlockSoundSets.METAL))
                 .withDefaultItem(it -> withTooltip(it, "crane"))
                 .asDeferredBlock();
 

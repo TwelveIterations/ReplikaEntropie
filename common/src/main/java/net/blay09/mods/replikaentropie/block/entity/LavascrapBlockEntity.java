@@ -39,13 +39,13 @@ public class LavascrapBlockEntity extends AbstractScrapGeneratorBlockEntity impl
     private final DefaultFluidTank waterTank = new DefaultFluidTank(3 * FluidUnits.BUCKET) {
         @Override
         public boolean canFill(int slot, Fluid fluid) {
-            return super.canFill(slot, fluid) && fluid.isSame(Fluids.WATER);
+            return super.canFill(slot, fluid) && fluid == Fluids.WATER;
         }
     };
     private final DefaultFluidTank lavaTank = new DefaultFluidTank(3 * FluidUnits.BUCKET) {
         @Override
         public boolean canFill(int slot, Fluid fluid) {
-            return super.canFill(slot, fluid) && fluid.isSame(Fluids.LAVA);
+            return super.canFill(slot, fluid) && fluid == Fluids.LAVA;
         }
     };
     private final CompositeFluidTank fluidTanks = new CompositeFluidTank(waterTank, lavaTank);
@@ -56,10 +56,10 @@ public class LavascrapBlockEntity extends AbstractScrapGeneratorBlockEntity impl
             return switch (index) {
                 case LavascrapMenu.DATA_PROCESSING_TICKS -> processingTicks;
                 case LavascrapMenu.DATA_MAX_PROCESSING_TICKS -> PROCESSING_TICKS;
-                case LavascrapMenu.DATA_WATER_TANK -> FluidUnits.toMillibuckets(waterTank.getAmount(0));
-                case LavascrapMenu.DATA_MAX_WATER_TANK -> FluidUnits.toMillibuckets(waterTank.getCapacity(0));
-                case LavascrapMenu.DATA_LAVA_TANK -> FluidUnits.toMillibuckets(lavaTank.getAmount(0));
-                case LavascrapMenu.DATA_MAX_LAVA_TANK -> FluidUnits.toMillibuckets(lavaTank.getCapacity(0));
+                case LavascrapMenu.DATA_WATER_TANK -> Math.toIntExact(FluidUnits.toMillibuckets(waterTank.getAmount(0)));
+                case LavascrapMenu.DATA_MAX_WATER_TANK -> Math.toIntExact(FluidUnits.toMillibuckets(waterTank.getCapacity(0)));
+                case LavascrapMenu.DATA_LAVA_TANK -> Math.toIntExact(FluidUnits.toMillibuckets(lavaTank.getAmount(0)));
+                case LavascrapMenu.DATA_MAX_LAVA_TANK -> Math.toIntExact(FluidUnits.toMillibuckets(lavaTank.getCapacity(0)));
                 default -> 0;
             };
         }

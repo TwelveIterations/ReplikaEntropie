@@ -12,7 +12,7 @@ public class ResearchEntrySlot extends ReadonlySlot {
     private ItemStack icon = ItemStack.EMPTY;
 
     public ResearchEntrySlot(int x, int y) {
-        super(new DefaultContainerSingleItem(), 0, x, y);
+        super(new DefaultContainerSingleItem(), 0, x, y, Section.CONTAINER);
     }
 
     public void setResearchEntry(@Nullable ResearchMenu.StatefulResearchEntry researchEntry) {

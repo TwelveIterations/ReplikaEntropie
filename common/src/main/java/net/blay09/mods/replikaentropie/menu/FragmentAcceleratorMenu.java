@@ -3,7 +3,7 @@ package net.blay09.mods.replikaentropie.menu;
 import net.blay09.mods.replikaentropie.block.ModBlocks;
 import net.blay09.mods.replikaentropie.menu.slot.FragmentAcceleratorWasteSlot;
 import net.blay09.mods.replikaentropie.menu.slot.OutputSlot;
-import net.blay09.mods.replikaentropie.util.QuickMove;
+import net.blay09.mods.balm.world.inventory.QuickMove;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
@@ -37,22 +37,22 @@ public class FragmentAcceleratorMenu extends AbstractContainerMenu {
         addSlot(new OutputSlot(container, 0, 61, 55));
         addSlot(new FragmentAcceleratorWasteSlot(container, 1, 92, 55));
 
-        addSlot(new Slot(container, 2, 61, 26));
-        addSlot(new Slot(container, 3, 92, 26));
-        addSlot(new Slot(container, 4, 121, 55));
-        addSlot(new Slot(container, 5, 92, 84));
-        addSlot(new Slot(container, 6, 61, 84));
-        addSlot(new Slot(container, 7, 32, 55));
+        addSlot(new Slot(container, 2, 61, 26, Slot.Section.CONTAINER));
+        addSlot(new Slot(container, 3, 92, 26, Slot.Section.CONTAINER));
+        addSlot(new Slot(container, 4, 121, 55, Slot.Section.CONTAINER));
+        addSlot(new Slot(container, 5, 92, 84, Slot.Section.CONTAINER));
+        addSlot(new Slot(container, 6, 61, 84, Slot.Section.CONTAINER));
+        addSlot(new Slot(container, 7, 32, 55, Slot.Section.CONTAINER));
 
 
         for (int i = 0; i < 3; i++) {
             for (int j = 0; j < 9; j++) {
-                addSlot(new Slot(playerInventory, j + i * 9 + 9, 8 + j * 18, 125 + i * 18));
+                addSlot(new Slot(playerInventory, j + i * 9 + 9, 8 + j * 18, 125 + i * 18, Slot.Section.INVENTORY));
             }
         }
 
         for (int i = 0; i < 9; i++) {
-            addSlot(new Slot(playerInventory, i, 8 + i * 18, 183));
+            addSlot(new Slot(playerInventory, i, 8 + i * 18, 183, Slot.Section.HOTBAR));
         }
 
         quickMove = QuickMove.create(this, this::moveItemStackTo)

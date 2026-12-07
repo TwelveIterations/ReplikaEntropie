@@ -16,6 +16,7 @@ import net.blay09.mods.replikaentropie.network.protocol.ParticleTrailMessage;
 import net.blay09.mods.replikaentropie.power.MakeshiftPsu;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
@@ -94,8 +95,8 @@ public class EntropicDataMinerBlockEntity extends BlockEntity implements BalmCon
         @Override
         public int get(int index) {
             return switch (index) {
-                case EntropicDataMinerMenu.DATA_CURRENT_POWER -> energyStorage.getEnergy();
-                case EntropicDataMinerMenu.DATA_MAX_POWER -> energyStorage.getCapacity();
+                case EntropicDataMinerMenu.DATA_CURRENT_POWER -> Math.toIntExact(energyStorage.getEnergy());
+                case EntropicDataMinerMenu.DATA_MAX_POWER -> Math.toIntExact(energyStorage.getCapacity());
                 case EntropicDataMinerMenu.DATA_OVERHEATED -> energyStorage.isOverheated(level) ? 1 : 0;
                 default -> 0;
             };
@@ -230,7 +231,7 @@ public class EntropicDataMinerBlockEntity extends BlockEntity implements BalmCon
     }
 
     @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+    public CompoundTag getUpdateTag(HolderGetter.Provider registries) {
         return BalmBlockEntityUtils.createUpdateTag(registries, this::saveAdditional);
     }
 

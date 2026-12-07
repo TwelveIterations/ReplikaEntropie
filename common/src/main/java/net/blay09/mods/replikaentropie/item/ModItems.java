@@ -11,7 +11,7 @@ import net.blay09.mods.replikaentropie.block.ModBlocks;
 import net.blay09.mods.replikaentropie.entity.ModEntities;
 import net.blay09.mods.replikaentropie.core.abilities.*;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.core.dispenser.MinecartDispenseItemBehavior;
+import net.minecraft.core.dispenser.DispenseBehaviorIds;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
@@ -24,7 +24,6 @@ import net.minecraft.world.item.component.Consumable;
 import net.minecraft.world.item.equipment.ArmorMaterial;
 import net.minecraft.world.item.equipment.ArmorType;
 import net.minecraft.world.item.equipment.Equippable;
-import net.minecraft.world.level.block.DispenserBlock;
 
 import java.util.List;
 
@@ -118,9 +117,9 @@ public class ModItems {
     }
 
     private static MinecartItem createMinecartItem(EntityType<? extends AbstractMinecart> entityType, Item.Properties properties) {
-        final var item = new MinecartItem(entityType, properties);
-        DispenserBlock.registerBehavior(item, new MinecartDispenseItemBehavior(entityType));
-        return item;
+        return new MinecartItem(properties
+                .spawns(entityType)
+                .dispensed(DispenseBehaviorIds.MINECART));
     }
 
     public static void initialize(BalmCreativeModeTabRegistrar creativeModeTabs) {

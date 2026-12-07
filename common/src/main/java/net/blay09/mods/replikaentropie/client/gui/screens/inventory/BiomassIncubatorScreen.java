@@ -9,7 +9,7 @@ import net.blay09.mods.replikaentropie.menu.BiomassIncubatorMenu;
 import net.blay09.mods.replikaentropie.menu.slot.ReadonlySlot;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
@@ -49,22 +49,22 @@ public class BiomassIncubatorScreen extends AbstractContainerScreen<BiomassIncub
     }
 
     @Override
-    public void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-        super.extractContents(graphics, mouseX, mouseY, a);
+    public void extractContents(GuiGraphicsExtractor graphics) {
+        super.extractContents(graphics);
 
         for (final var slot : menu.slots) {
             if (slot instanceof ReadonlySlot) {
-                graphics.blit(RenderPipelines.GUI_TEXTURED, BACKGROUND, leftPos + slot.x, topPos + slot.y, 183, 14, 16, 16, 256, 256);
+                graphics.blit(GuiPipeline.TEXTURED, BACKGROUND, leftPos + slot.x, topPos + slot.y, 183, 14, 16, 16, 256, 256);
             }
         }
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-        graphics.blit(RenderPipelines.GUI_TEXTURED, BACKGROUND, leftPos, topPos, 0, 0, imageWidth, imageHeight, 256, 256);
+    public void extractBackground(GuiGraphicsExtractor graphics) {
+        graphics.blit(GuiPipeline.TEXTURED, BACKGROUND, leftPos, topPos, 0, 0, imageWidth, imageHeight, 256, 256);
 
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, LEFT_WING, leftPos - 27, topPos + 2, 24, 90);
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, LEFT_WING, leftPos - 29, topPos + 93, 28, 28);
+        graphics.blitSprite(GuiPipeline.TEXTURED, LEFT_WING, leftPos - 27, topPos + 2, 24, 90);
+        graphics.blitSprite(GuiPipeline.TEXTURED, LEFT_WING, leftPos - 29, topPos + 93, 28, 28);
         waterTank.render(graphics, leftPos, topPos, menu.getWaterTankProgress());
         if (menu.getGrowthProgress() > 0f) {
             renderGrowthProgress(graphics);
@@ -86,7 +86,7 @@ public class BiomassIncubatorScreen extends AbstractContainerScreen<BiomassIncub
         }
 
         if (fillWidth > 0) {
-            graphics.blit(RenderPipelines.GUI_TEXTURED, BACKGROUND,
+            graphics.blit(GuiPipeline.TEXTURED, BACKGROUND,
                     leftPos + GROWTH_PROGRESS_X + fillStart,
                     topPos + GROWTH_PROGRESS_Y,
                     GROWTH_PROGRESS_U + fillStart,
@@ -99,16 +99,16 @@ public class BiomassIncubatorScreen extends AbstractContainerScreen<BiomassIncub
     }
 
     @Override
-    protected void extractTooltip(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
-        if (energyBar.extractTooltip(graphics, font, leftPos, topPos, mouseX, mouseY, menu.getCurrentPower(), menu.getMaxPower())) {
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        super.extractRenderState(graphics);
+        if (energyBar.extractTooltip(graphics, font, leftPos, topPos, menu.getCurrentPower(), menu.getMaxPower())) {
             return;
         }
 
-        if (waterTank.extractTooltip(graphics, font, leftPos, topPos, mouseX, mouseY, menu.getWaterTank(), menu.getMaxWaterCapacity())) {
+        if (waterTank.extractTooltip(graphics, font, leftPos, topPos, menu.getWaterTank(), menu.getMaxWaterCapacity())) {
             return;
         }
 
-        super.extractTooltip(graphics, mouseX, mouseY);
     }
 
 }

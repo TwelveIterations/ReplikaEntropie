@@ -5,11 +5,10 @@ import net.blay09.mods.replikaentropie.item.ModItems;
 import net.blay09.mods.replikaentropie.menu.slot.*;
 import net.blay09.mods.replikaentropie.power.MakeshiftPsu;
 import net.blay09.mods.replikaentropie.recipe.FabricatorRecipeDisplay;
-import net.blay09.mods.replikaentropie.util.QuickMove;
+import net.blay09.mods.balm.world.inventory.QuickMove;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.util.Mth;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Inventory;
@@ -82,12 +81,12 @@ public class FabricatorMenu extends AbstractContainerMenu implements MakeshiftPo
 
         for (int i = 0; i < 3; i++) {
             for (int j = 0; j < 9; j++) {
-                addSlot(new Slot(playerInventory, j + i * 9 + 9, 8 + j * 18, 140 + i * 18));
+                addSlot(new Slot(playerInventory, j + i * 9 + 9, 8 + j * 18, 140 + i * 18, Slot.Section.INVENTORY));
             }
         }
 
         for (int i = 0; i < 9; i++) {
-            addSlot(new Slot(playerInventory, i, 8 + i * 18, 198));
+            addSlot(new Slot(playerInventory, i, 8 + i * 18, 198, Slot.Section.HOTBAR));
         }
 
         updateRecipeDisplays();
@@ -118,7 +117,7 @@ public class FabricatorMenu extends AbstractContainerMenu implements MakeshiftPo
             int recipeIndex = slots.get(slotId).getContainerSlot();
             if (recipeIndex < displays.size()) {
                 if (clickType == ContainerInput.PICKUP) {
-                    data.set(DATA_RECIPES_START + recipeIndex, Mth.clamp(data.get(DATA_RECIPES_START + recipeIndex) + (button == InputConstants.MOUSE_BUTTON_RIGHT ? -1 : 1), 0, 64));
+                    data.set(DATA_RECIPES_START + recipeIndex, Math.clamp(data.get(DATA_RECIPES_START + recipeIndex) + (button == InputConstants.MOUSE_BUTTON_RIGHT ? -1 : 1), 0, 64));
                 } else if (clickType == ContainerInput.QUICK_MOVE) {
                     data.set(DATA_RECIPES_START + recipeIndex, data.get(DATA_RECIPES_START + recipeIndex) == -1 ? 0 : -1);
                 }
@@ -154,7 +153,7 @@ public class FabricatorMenu extends AbstractContainerMenu implements MakeshiftPo
             return 0f;
         }
 
-        return Mth.clamp(data.get(DATA_CURRENT_POWER) / (float) maxPower, 0f, 1f);
+        return Math.clamp(data.get(DATA_CURRENT_POWER) / (float) maxPower, 0f, 1f);
     }
 
     public int getCurrentPower() {

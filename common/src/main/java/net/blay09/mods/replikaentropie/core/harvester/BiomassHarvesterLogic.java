@@ -10,7 +10,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.ItemTags;
-import net.minecraft.util.Mth;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -166,7 +165,7 @@ public class BiomassHarvesterLogic {
             if (distance < PULL_MIN_DISTANCE || distance > PULL_MAX_DISTANCE) {
                 return;
             }
-            final var proximity = Mth.clamp(1f - (float) (distance / PULL_MAX_DISTANCE), 0f, 1f);
+            final var proximity = Math.clamp(1f - (float) (distance / PULL_MAX_DISTANCE), 0f, 1f);
             final var pullStrength = PULL_BASE_STRENGTH * proximity;
             final var currentVelocity = entity.getDeltaMovement();
             final var normalizedDirection = direction.normalize();

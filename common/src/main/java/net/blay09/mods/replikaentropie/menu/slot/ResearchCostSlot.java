@@ -21,7 +21,7 @@ public class ResearchCostSlot extends ReadonlySlot {
     private int available;
 
     public ResearchCostSlot(int x, int y, Type type) {
-        super(new DefaultContainerSingleItem(), 0, x, y);
+        super(new DefaultContainerSingleItem(), 0, x, y, Section.INPUT);
         this.type = type;
     }
 

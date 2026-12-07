@@ -7,8 +7,7 @@ import net.blay09.mods.replikaentropie.menu.slot.OutputSlot;
 import net.blay09.mods.replikaentropie.menu.slot.ReadonlySlot;
 import net.blay09.mods.replikaentropie.power.MakeshiftPsu;
 import net.blay09.mods.replikaentropie.recipe.AssemblerRecipe;
-import net.blay09.mods.replikaentropie.util.QuickMove;
-import net.minecraft.util.Mth;
+import net.blay09.mods.balm.world.inventory.QuickMove;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
@@ -62,31 +61,31 @@ public class AssemblerMenu extends AbstractContainerMenu implements MakeshiftPow
         });
 
         for (int i = 0; i < 5; i++) {
-            addSlot(new Slot(container, 2 + i, 62 + i * 18, 92));
+            addSlot(new Slot(container, 2 + i, 62 + i * 18, 92, Slot.Section.INPUT));
         }
         for (int i = 0; i < 4; i++) {
-            addSlot(new Slot(container, 2 + 5 + i, 70 + i * 18, 110));
+            addSlot(new Slot(container, 2 + 5 + i, 70 + i * 18, 110, Slot.Section.INPUT));
         }
 
         for (int i = 0; i < 4; i++) {
-            addSlot(new ReadonlySlot(previewContainer, i, 71 + i * 18, 16));
+            addSlot(new ReadonlySlot(previewContainer, i, 71 + i * 18, 16, Slot.Section.CONTAINER));
         }
         for (int i = 0; i < 5; i++) {
-            addSlot(new ReadonlySlot(previewContainer, 4 + i, 62 + i * 18, 34));
+            addSlot(new ReadonlySlot(previewContainer, 4 + i, 62 + i * 18, 34, Slot.Section.CONTAINER));
         }
 
         for (int i = 0; i < 3; i++) {
             for (int j = 0; j < 9; j++) {
-                addSlot(new Slot(inventory, j + i * 9 + 9, 8 + j * 18, 140 + i * 18));
+                addSlot(new Slot(inventory, j + i * 9 + 9, 8 + j * 18, 140 + i * 18, Slot.Section.INVENTORY));
             }
         }
         for (int i = 0; i < 9; i++) {
-            addSlot(new Slot(inventory, i, 8 + i * 18, 198));
+            addSlot(new Slot(inventory, i, 8 + i * 18, 198, Slot.Section.HOTBAR));
         }
 
         quickMove = QuickMove.create(this, this::moveItemStackTo)
                 .slot("ticket", 1)
-                .slotRange("inputs", 2, 7)
+                .slotRange("inputs", 2, 11)
                 .route(it -> it.is(ModItems.assemblyTicket.asItem()), QuickMove.PLAYER, "ticket")
                 .route(it -> !it.is(ModItems.assemblyTicket.asItem()), QuickMove.PLAYER, "inputs")
                 .build();
@@ -123,7 +122,7 @@ public class AssemblerMenu extends AbstractContainerMenu implements MakeshiftPow
     public float getAssemblyProgress() {
         final var processingTime = data.get(DATA_PROCESSING_TIME);
         final var maxProcessingTime = data.get(DATA_MAX_PROCESSING_TIME);
-        return maxProcessingTime > 0 ? Mth.clamp(processingTime / (float) maxProcessingTime, 0f, 1f) : 0;
+        return maxProcessingTime > 0 ? Math.clamp(processingTime / (float) maxProcessingTime, 0f, 1f) : 0;
     }
 
     public float getPowerProgress() {
@@ -132,7 +131,7 @@ public class AssemblerMenu extends AbstractContainerMenu implements MakeshiftPow
             return 0f;
         }
 
-        return Mth.clamp(data.get(DATA_CURRENT_POWER) / (float) maxPower, 0f, 1f);
+        return Math.clamp(data.get(DATA_CURRENT_POWER) / (float) maxPower, 0f, 1f);
     }
 
     public int getCurrentPower() {

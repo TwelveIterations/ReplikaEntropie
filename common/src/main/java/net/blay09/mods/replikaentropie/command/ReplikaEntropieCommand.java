@@ -2,10 +2,8 @@ package net.blay09.mods.replikaentropie.command;
 
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import net.blay09.mods.balm.Balm;
 import net.blay09.mods.balm.world.BalmMenuProvider;
 import net.blay09.mods.replikaentropie.core.analyzer.Analyzer;
@@ -16,16 +14,18 @@ import net.blay09.mods.replikaentropie.menu.NonogramEditorMenu;
 import net.blay09.mods.replikaentropie.menu.NonogramMenu;
 import net.blay09.mods.replikaentropie.registry.ModDynamicRegistries;
 import net.blay09.mods.replikaentropie.registry.Research;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.IdentifierArgument;
-import net.minecraft.commands.arguments.ResourceKeyArgument;
+import net.minecraft.commands.arguments.IntegerArgument;
+import net.minecraft.commands.arguments.ResourceArgument;
+import net.minecraft.core.Holder;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.Identifier;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -35,47 +35,44 @@ import java.util.Collection;
 
 public class ReplikaEntropieCommand {
 
-    private static final DynamicCommandExceptionType INVALID_RESEARCH = new DynamicCommandExceptionType(id -> Component.translatable("commands.replikaentropie.research.invalidResearch", id));
-    private static final DynamicCommandExceptionType INVALID_NONOGRAM = new DynamicCommandExceptionType(id -> Component.translatable("commands.replikaentropie.nonogram.invalidNonogram", id));
-
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(Commands.literal("replikaentropie")
-                .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
                 .then(Commands.literal("scans")
                         .then(Commands.literal("reset")
                                 .executes(ReplikaEntropieCommand::resetScans)))
                 .then(Commands.literal("research")
                         .then(Commands.literal("unlock")
                                 .then(Commands.argument("targets", EntityArgument.players())
-                                        .then(Commands.argument("id", ResourceKeyArgument.key(ModDynamicRegistries.RESEARCH))
-                                                .executes(ctx -> researchUnlock(ctx, EntityArgument.getPlayers(ctx, "targets"), ResourceKeyArgument.getRegistryKey(ctx, "id", ModDynamicRegistries.RESEARCH, INVALID_RESEARCH))))
+                                        .then(Commands.argument("id", ResourceArgument.resource(ModDynamicRegistries.RESEARCH))
+                                                .executes(ctx -> researchUnlock(ctx, EntityArgument.getPlayers(ctx, "targets"), ResourceArgument.getResource(ctx, "id", ModDynamicRegistries.RESEARCH))))
                                         .then(Commands.literal("all").executes(ctx -> researchUnlockAll(ctx, EntityArgument.getPlayers(ctx, "targets")))))
                         )
                         .then(Commands.literal("reset")
                                 .then(Commands.argument("targets", EntityArgument.players())
-                                        .then(Commands.argument("id", ResourceKeyArgument.key(ModDynamicRegistries.RESEARCH))
-                                                .executes(ctx -> researchReset(ctx, EntityArgument.getPlayers(ctx, "targets"), ResourceKeyArgument.getRegistryKey(ctx, "id", ModDynamicRegistries.RESEARCH, INVALID_RESEARCH))))
+                                        .then(Commands.argument("id", ResourceArgument.resource(ModDynamicRegistries.RESEARCH))
+                                                .executes(ctx -> researchReset(ctx, EntityArgument.getPlayers(ctx, "targets"), ResourceArgument.getResource(ctx, "id", ModDynamicRegistries.RESEARCH))))
                                         .then(Commands.literal("all").executes(ctx -> researchResetAll(ctx, EntityArgument.getPlayers(ctx, "targets")))))
                         )
                 )
                 .then(Commands.literal("nonogram")
                         .then(Commands.literal("create")
-                                .then(Commands.argument("width", IntegerArgumentType.integer(1, 15))
-                                        .then(Commands.argument("height", IntegerArgumentType.integer(1, 10))
+                                .then(Commands.argument("width", IntegerArgument.integer(1, 15))
+                                        .then(Commands.argument("height", IntegerArgument.integer(1, 10))
                                                 .then(Commands.argument("id", IdentifierArgument.id())
-                                                        .executes(ctx -> createNonogram(ctx, IdentifierArgument.getId(ctx, "id"), IntegerArgumentType.getInteger(ctx, "width"), IntegerArgumentType.getInteger(ctx, "height")))
+                                                        .executes(ctx -> createNonogram(ctx, IdentifierArgument.getId(ctx, "id"), IntegerArgument.getInteger(ctx, "width"), IntegerArgument.getInteger(ctx, "height")))
                                                 ))))
                         .then(Commands.literal("view")
-                                .then(Commands.argument("id", ResourceKeyArgument.key(ModDynamicRegistries.NONOGRAM))
-                                        .executes(ctx -> viewNonogram(ctx, ResourceKeyArgument.getRegistryKey(ctx, "id", ModDynamicRegistries.NONOGRAM, INVALID_NONOGRAM)))
+                                .then(Commands.argument("id", ResourceArgument.resource(ModDynamicRegistries.NONOGRAM))
+                                        .executes(ctx -> viewNonogram(ctx, ResourceArgument.getResource(ctx, "id", ModDynamicRegistries.NONOGRAM)))
                                 ))
                         .then(Commands.literal("play")
-                                .then(Commands.argument("id", ResourceKeyArgument.key(ModDynamicRegistries.NONOGRAM))
-                                        .executes(ctx -> playNonogram(ctx, ResourceKeyArgument.getRegistryKey(ctx, "id", ModDynamicRegistries.NONOGRAM, INVALID_NONOGRAM)))
+                                .then(Commands.argument("id", ResourceArgument.resource(ModDynamicRegistries.NONOGRAM))
+                                        .executes(ctx -> playNonogram(ctx, ResourceArgument.getResource(ctx, "id", ModDynamicRegistries.NONOGRAM)))
                                 ))
                         .then(Commands.literal("edit")
-                                .then(Commands.argument("id", ResourceKeyArgument.key(ModDynamicRegistries.NONOGRAM))
-                                        .executes(ctx -> editNonogram(ctx, ResourceKeyArgument.getRegistryKey(ctx, "id", ModDynamicRegistries.NONOGRAM, INVALID_NONOGRAM)))))
+                                .then(Commands.argument("id", ResourceArgument.resource(ModDynamicRegistries.NONOGRAM))
+                                        .executes(ctx -> editNonogram(ctx, ResourceArgument.getResource(ctx, "id", ModDynamicRegistries.NONOGRAM)))))
                 )
         );
     }
@@ -87,25 +84,24 @@ public class ReplikaEntropieCommand {
         return Command.SINGLE_SUCCESS;
     }
 
-    private static int researchUnlock(CommandContext<CommandSourceStack> context, Collection<ServerPlayer> targets, ResourceKey<Research> researchKey) {
-        final var researchId = researchKey.identifier();
-        targets.forEach(player -> ResearchManagers.updateResearch(player, researchId, ResearchState.UNLOCKED));
+    private static int researchUnlock(CommandContext<CommandSourceStack> context, Collection<ServerPlayer> targets, Holder.Reference<Research> researchKey) {
+        final var researchId = researchKey.key().identifier();
+        targets.forEach(player -> ResearchManagers.updateResearch(player, researchKey, ResearchState.UNLOCKED));
         context.getSource().sendSuccess(() -> Component.translatable("commands.replikaentropie.research.unlock", researchId.toString()), false);
         return targets.size();
     }
 
     private static int researchUnlockAll(CommandContext<CommandSourceStack> context, Collection<ServerPlayer> targets) {
-        final var registry = ModDynamicRegistries.research(context.getSource().registryAccess());
-        targets.forEach(player -> registry.keySet()
-                .forEach(id -> ResearchManagers.updateResearch(player, id, ResearchState.UNLOCKED)));
+        final var registry = ModDynamicRegistries.research(context.getSource().getServer().registryAccess());
+        targets.forEach(player -> registry.listElements()
+                .forEach(research -> ResearchManagers.updateResearch(player, research, ResearchState.UNLOCKED)));
         context.getSource().sendSuccess(() -> Component.translatable("commands.replikaentropie.research.unlockAll"), false);
         return targets.size();
     }
 
-    private static int researchReset(CommandContext<CommandSourceStack> context, Collection<ServerPlayer> targets, ResourceKey<Research> researchKey) {
-        final var researchId = researchKey.identifier();
-        targets.forEach(player -> ResearchManagers.updateResearch(player, researchId, ResearchState.NONE));
-        context.getSource().sendSuccess(() -> Component.translatable("commands.replikaentropie.research.reset", researchId.toString()), false);
+    private static int researchReset(CommandContext<CommandSourceStack> context, Collection<ServerPlayer> targets, Holder.Reference<Research> research) {
+        targets.forEach(player -> ResearchManagers.updateResearch(player, research, ResearchState.NONE));
+        context.getSource().sendSuccess(() -> Component.translatable("commands.replikaentropie.research.reset", research.key().identifier()), false);
         return targets.size();
     }
 
@@ -145,10 +141,10 @@ public class ReplikaEntropieCommand {
         return Command.SINGLE_SUCCESS;
     }
 
-    private static int viewNonogram(CommandContext<CommandSourceStack> context, ResourceKey<Nonogram> nonogramKey) throws CommandSyntaxException {
+    private static int viewNonogram(CommandContext<CommandSourceStack> context, Holder.Reference<Nonogram> nonogramRef) throws CommandSyntaxException {
         final var player = context.getSource().getPlayerOrException();
-        final var nonogram = ModDynamicRegistries.nonograms(context.getSource().registryAccess()).getOrThrow(nonogramKey).value();
-        final var id = nonogramKey.identifier();
+        final var nonogram = nonogramRef.value();
+        final var id = nonogramRef.key().identifier();
 
         Balm.networking().openMenu(player, new BalmMenuProvider<NonogramMenu.Data>() {
             @Override
@@ -176,10 +172,10 @@ public class ReplikaEntropieCommand {
         return Command.SINGLE_SUCCESS;
     }
 
-    private static int playNonogram(CommandContext<CommandSourceStack> context, ResourceKey<Nonogram> nonogramKey) throws CommandSyntaxException {
+    private static int playNonogram(CommandContext<CommandSourceStack> context, Holder.Reference<Nonogram> nonogramRef) throws CommandSyntaxException {
         final var player = context.getSource().getPlayerOrException();
-        final var nonogram = ModDynamicRegistries.nonograms(context.getSource().registryAccess()).getOrThrow(nonogramKey).value();
-        final var id = nonogramKey.identifier();
+        final var nonogram = nonogramRef.value();
+        final var id = nonogramRef.key().identifier();
 
         Balm.networking().openMenu(player, new BalmMenuProvider<NonogramMenu.Data>() {
             @Override
@@ -207,10 +203,10 @@ public class ReplikaEntropieCommand {
         return Command.SINGLE_SUCCESS;
     }
 
-    private static int editNonogram(CommandContext<CommandSourceStack> context, ResourceKey<Nonogram> nonogramKey) throws CommandSyntaxException {
+    private static int editNonogram(CommandContext<CommandSourceStack> context, Holder.Reference<Nonogram> nonogramRef) throws CommandSyntaxException {
         final var player = context.getSource().getPlayerOrException();
-        final var nonogram = ModDynamicRegistries.nonograms(context.getSource().registryAccess()).getOrThrow(nonogramKey).value();
-        final var id = nonogramKey.identifier();
+        final var nonogram = nonogramRef.value();
+        final var id = nonogramRef.key().identifier();
 
         Balm.networking().openMenu(player, new BalmMenuProvider<NonogramMenu.Data>() {
             @Override

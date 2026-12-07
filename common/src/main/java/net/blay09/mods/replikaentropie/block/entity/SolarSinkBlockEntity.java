@@ -43,7 +43,7 @@ public class SolarSinkBlockEntity extends BlockEntity implements BalmEnergyStora
             return;
         }
 
-        final int generated = Math.min(getEnergyGenerationRate(), energyStorage.getCapacity() - energyStorage.getEnergy());
+        final long generated = Math.min(getEnergyGenerationRate(), energyStorage.getCapacity() - energyStorage.getEnergy());
         if (generated > 0) {
             energyStorage.setEnergy(energyStorage.getEnergy() + generated);
         }
@@ -62,13 +62,13 @@ public class SolarSinkBlockEntity extends BlockEntity implements BalmEnergyStora
             return;
         }
 
-        final int maxTransfer = Math.min(getEnergyOutputRate(), energyStorage.getEnergy());
-        final int accepted = targetStorage.fill(maxTransfer, true);
+        final long maxTransfer = Math.min(getEnergyOutputRate(), energyStorage.getEnergy());
+        final long accepted = targetStorage.fill(maxTransfer, true);
         if (accepted <= 0) {
             return;
         }
 
-        final int drained = energyStorage.drain(accepted, false);
+        final long drained = energyStorage.drain(accepted, false);
         if (drained > 0) {
             targetStorage.fill(drained, false);
         }

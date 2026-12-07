@@ -16,8 +16,9 @@ import net.minecraft.client.gui.components.WidgetSprites;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
@@ -84,7 +85,7 @@ public class NonogramScreen extends AbstractContainerScreen<AbstractNonogramMenu
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+    public void extractBackground(GuiGraphicsExtractor graphics) {
         ExtendedGuiGraphics.blitNineSlicedTilingFill(graphics, BACKGROUND, leftPos, topPos, imageWidth, imageHeight, PADDING_LEFT, PADDING_TOP, PADDING_RIGHT, PADDING_BOTTOM, BACKGROUND_WIDTH, BACKGROUND_HEIGHT, 0, 0);
 
         final var state = menu.getNonogramState();
@@ -94,14 +95,14 @@ public class NonogramScreen extends AbstractContainerScreen<AbstractNonogramMenu
                 final var cellY = topPos + PADDING_TOP + row * CELL_SIZE;
                 final var mark = state.mark(column, row);
                 switch (mark) {
-                    case 1 -> graphics.blit(RenderPipelines.GUI_TEXTURED, BACKGROUND, cellX, cellY, 135, 0, 18, 18, 256, 256);
-                    case -1 -> graphics.blit(RenderPipelines.GUI_TEXTURED, BACKGROUND, cellX, cellY, 135, 18, 18, 18, 256, 256);
+                    case 1 -> graphics.blit(GuiPipeline.TEXTURED, BACKGROUND, cellX, cellY, 135, 0, 18, 18, 256, 256);
+                    case -1 -> graphics.blit(GuiPipeline.TEXTURED, BACKGROUND, cellX, cellY, 135, 18, 18, 18, 256, 256);
                 }
                 if ((column + 1) % 5 == 0) {
-                    graphics.blit(RenderPipelines.GUI_TEXTURED, BACKGROUND, cellX, cellY, 0, 135, 18, 18, 256, 256);
+                    graphics.blit(GuiPipeline.TEXTURED, BACKGROUND, cellX, cellY, 0, 135, 18, 18, 256, 256);
                 }
                 if ((row + 1) % 5 == 0) {
-                    graphics.blit(RenderPipelines.GUI_TEXTURED, BACKGROUND, cellX, cellY, 18, 135, 18, 18, 256, 256);
+                    graphics.blit(GuiPipeline.TEXTURED, BACKGROUND, cellX, cellY, 18, 135, 18, 18, 256, 256);
                 }
             }
         }
@@ -116,7 +117,7 @@ public class NonogramScreen extends AbstractContainerScreen<AbstractNonogramMenu
             final var columnClues = clues.columnClues(column);
             for (int i = columnClues.length - 1; i >= 0; i--) {
                 final var clue = columnClues[i];
-                graphics.blit(RenderPipelines.GUI_TEXTURED, BACKGROUND, x, y, 135, 36 + clue * 5, 16, 5, 256, 256, color);
+                graphics.blit(GuiPipeline.TEXTURED, BACKGROUND, x, y, 135, 36 + clue * 5, 16, 5, 256, 256, color);
                 y -= 5;
             }
         }
@@ -128,7 +129,7 @@ public class NonogramScreen extends AbstractContainerScreen<AbstractNonogramMenu
             final var rowClues = clues.rowClues(row);
             for (int i = rowClues.length - 1; i >= 0; i--) {
                 final var clue = rowClues[i];
-                graphics.blit(RenderPipelines.GUI_TEXTURED, BACKGROUND, x, y, 153 + clue * 5, 0, 5, 16, 256, 256, color);
+                graphics.blit(GuiPipeline.TEXTURED, BACKGROUND, x, y, 153 + clue * 5, 0, 5, 16, 256, 256, color);
                 x -= 5;
             }
         }
@@ -143,13 +144,13 @@ public class NonogramScreen extends AbstractContainerScreen<AbstractNonogramMenu
                         final var cellX = leftPos + PADDING_LEFT + column * CELL_SIZE;
                         final var cellY = topPos + PADDING_TOP + row * CELL_SIZE;
                         final var mark = completedState.mark(column, row);
-                        graphics.blit(RenderPipelines.GUI_TEXTURED, BACKGROUND, cellX, cellY, (mark == 1) ? 54 : 72, 135, 18, 18, 256, 256);
+                        graphics.blit(GuiPipeline.TEXTURED, BACKGROUND, cellX, cellY, (mark == 1) ? 54 : 72, 135, 18, 18, 256, 256);
                     }
                 }
             }
         }
 
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, LEFT_WING, leftPos - 27, topPos + 2, 26, 26);
+        graphics.blitSprite(GuiPipeline.TEXTURED, LEFT_WING, leftPos - 27, topPos + 2, 26, 26);
     }
 
     private boolean overlapsClues(int x, int y, int width, int height) {
@@ -178,7 +179,7 @@ public class NonogramScreen extends AbstractContainerScreen<AbstractNonogramMenu
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
+    protected void extractLabels(GuiGraphicsExtractor guiGraphics) {
         // We try to place the title in the left, center, or right, moving it to avoid colliding with clues
         // Worst case we don't render it at all, getting the full 10 rows is more important
         final var titleWidth = font.width(title);
@@ -331,7 +332,7 @@ public class NonogramScreen extends AbstractContainerScreen<AbstractNonogramMenu
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
+    public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
         updateAutoHackButtonState();
         if (autoHackButtonHeld && autoHackButton != null && autoHackButton.active) {
             final var currentTime = System.currentTimeMillis();
@@ -343,16 +344,16 @@ public class NonogramScreen extends AbstractContainerScreen<AbstractNonogramMenu
 
         if (menu.isCompleted()) {
             if (!completionSoundPlayed) {
-                minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.PLAYER_LEVELUP, 0f));
+                minecraft.getSoundManager().play(SimpleSoundInstance.forUI(BuiltInRegistries.SOUND_EVENT.get(SoundEvents.PLAYER_LEVELUP.location()).orElseThrow(), 0f, 0.25f));
                 completionSoundPlayed = true;
             }
 
-            completionFadeTime += partialTicks;
+            completionFadeTime += guiGraphics.partialTicks();
         } else {
             completionFadeTime = 0;
         }
 
-        super.extractRenderState(guiGraphics, mouseX, mouseY, partialTicks);
+        super.extractRenderState(guiGraphics);
     }
 
     private void updateAutoHackButtonState() {

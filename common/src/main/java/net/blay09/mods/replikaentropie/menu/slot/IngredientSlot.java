@@ -16,7 +16,7 @@ public class IngredientSlot extends Slot {
     }
 
     public IngredientSlot(Container container, int slot, int x, int y, Ingredient ingredient, @Nullable Identifier noIconTexture) {
-        super(container, slot, x, y);
+        super(container, slot, x, y, Section.INPUT);
         this.ingredient = ingredient;
         this.noIconTexture = noIconTexture;
     }

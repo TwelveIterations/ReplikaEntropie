@@ -2,7 +2,7 @@ package net.blay09.mods.replikaentropie.menu;
 
 import net.blay09.mods.replikaentropie.block.entity.FragmentalHeaterBlockEntity;
 import net.blay09.mods.replikaentropie.menu.slot.OutputSlot;
-import net.blay09.mods.replikaentropie.util.QuickMove;
+import net.blay09.mods.balm.world.inventory.QuickMove;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -56,12 +56,12 @@ public class FragmentalHeaterMenu extends AbstractContainerMenu {
 
         for (int i = 0; i < 3; i++) {
             for (int j = 0; j < 9; j++) {
-                addSlot(new Slot(playerInventory, j + i * 9 + 9, 8 + j * 18, 125 + i * 18));
+                addSlot(new Slot(playerInventory, j + i * 9 + 9, 8 + j * 18, 125 + i * 18, Slot.Section.INVENTORY));
             }
         }
 
         for (int i = 0; i < 9; i++) {
-            addSlot(new Slot(playerInventory, i, 8 + i * 18, 183));
+            addSlot(new Slot(playerInventory, i, 8 + i * 18, 183, Slot.Section.HOTBAR));
         }
 
         quickMove = QuickMove.create(this, this::moveItemStackTo)
@@ -92,7 +92,7 @@ public class FragmentalHeaterMenu extends AbstractContainerMenu {
             return 0f;
         }
 
-        return Mth.clamp(getTemperature() / (float) maxTemperature, 0f, 1f);
+        return Math.clamp(getTemperature() / (float) maxTemperature, 0f, 1f);
     }
 
     public Component getProgressTooltip() {
@@ -123,7 +123,7 @@ public class FragmentalHeaterMenu extends AbstractContainerMenu {
 
     private static class FragmentalHeaterInputSlot extends Slot {
         public FragmentalHeaterInputSlot(Container container, int slot, int x, int y) {
-            super(container, slot, x, y);
+            super(container, slot, x, y, Section.INPUT);
         }
 
         @Override

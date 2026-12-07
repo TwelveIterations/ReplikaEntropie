@@ -61,8 +61,8 @@ public class ReplikaWorkbenchBlockEntity extends BlockEntity implements BalmCont
         @Override
         public int get(int index) {
             return switch (index) {
-                case ReplikaWorkbenchMenu.DATA_CURRENT_POWER -> energyStorage.getEnergy();
-                case ReplikaWorkbenchMenu.DATA_MAX_POWER -> energyStorage.getCapacity();
+                case ReplikaWorkbenchMenu.DATA_CURRENT_POWER -> Math.toIntExact(energyStorage.getEnergy());
+                case ReplikaWorkbenchMenu.DATA_MAX_POWER -> Math.toIntExact(energyStorage.getCapacity());
                 case ReplikaWorkbenchMenu.DATA_OVERHEATED -> energyStorage.isOverheated(level) ? 1 : 0;
                 default -> 0;
             };

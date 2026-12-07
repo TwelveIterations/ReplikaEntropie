@@ -6,7 +6,7 @@ import net.blay09.mods.replikaentropie.client.gui.components.MakeshiftPowerButto
 import net.blay09.mods.replikaentropie.menu.AssemblerMenu;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
@@ -51,22 +51,22 @@ public class AssemblerScreen extends AbstractContainerScreen<AssemblerMenu> {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-        graphics.blit(RenderPipelines.GUI_TEXTURED, BACKGROUND, leftPos, topPos, 0, 0, imageWidth, imageHeight, 256, 256);
+    public void extractBackground(GuiGraphicsExtractor graphics) {
+        graphics.blit(GuiPipeline.TEXTURED, BACKGROUND, leftPos, topPos, 0, 0, imageWidth, imageHeight, 256, 256);
 
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, LEFT_WING, leftPos - 27, topPos + 7, 24, 90);
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, LEFT_WING, leftPos - 29, topPos + 98, 28, 28);
+        graphics.blitSprite(GuiPipeline.TEXTURED, LEFT_WING, leftPos - 27, topPos + 7, 24, 90);
+        graphics.blitSprite(GuiPipeline.TEXTURED, LEFT_WING, leftPos - 29, topPos + 98, 28, 28);
 
         progressRenderer.render(graphics, leftPos, topPos, menu.getAssemblyProgress());
         energyBar.render(graphics, leftPos, topPos, menu.getPowerProgress());
     }
 
     @Override
-    protected void extractTooltip(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
-        if (energyBar.extractTooltip(graphics, font, leftPos, topPos, mouseX, mouseY, menu.getCurrentPower(), menu.getMaxPower())) {
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        super.extractRenderState(graphics);
+        if (energyBar.extractTooltip(graphics, font, leftPos, topPos, menu.getCurrentPower(), menu.getMaxPower())) {
             return;
         }
 
-        super.extractTooltip(graphics, mouseX, mouseY);
     }
 }

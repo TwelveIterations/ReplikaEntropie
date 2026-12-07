@@ -8,7 +8,7 @@ import net.blay09.mods.replikaentropie.block.ModBlocks;
 import net.blay09.mods.replikaentropie.menu.FragmentalHeaterMenu;
 import net.blay09.mods.replikaentropie.recipe.FragmentalHeaterRecipe;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
@@ -16,7 +16,6 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.util.Mth;
 import net.minecraft.util.Unit;
 import net.minecraft.world.Container;
 import net.minecraft.world.ContainerHelper;
@@ -109,7 +108,7 @@ public class FragmentalHeaterBlockEntity extends BlockEntity implements BalmCont
 
             return switch (index) {
                 case FragmentalHeaterMenu.DATA_TEMPERATURE ->
-                        Mth.clamp(Math.round(temperature), MIN_TEMPERATURE, MAX_TEMPERATURE);
+                        Math.clamp(Math.round(temperature), MIN_TEMPERATURE, MAX_TEMPERATURE);
                 case FragmentalHeaterMenu.DATA_MAX_TEMPERATURE -> MAX_TEMPERATURE;
                 default -> 0;
             };
@@ -250,9 +249,9 @@ public class FragmentalHeaterBlockEntity extends BlockEntity implements BalmCont
                     clientItemRotation[i] = (float) (Math.random() * 360f);
                 }
                 final var progressPerTick = 1 / (float) maxProcessingTicks[i];
-                clientProgress[i] = Mth.clamp(clientProgress[i] + progressPerTick, 0f, 1f);
+                clientProgress[i] = Math.clamp(clientProgress[i] + progressPerTick, 0f, 1f);
 
-                final var actualProgress = Mth.clamp(processingTicks[i] / (float) maxProcessingTicks[i], 0f, 1f);
+                final var actualProgress = Math.clamp(processingTicks[i] / (float) maxProcessingTicks[i], 0f, 1f);
                 clientProgress[i] += (actualProgress - clientProgress[i]) * 0.1f;
             } else {
                 clientPrevProgress[i] = 0f;
@@ -282,7 +281,7 @@ public class FragmentalHeaterBlockEntity extends BlockEntity implements BalmCont
 
     public boolean adjustTemperature(float delta) {
         final int oldComparatorOutput = getComparatorOutput();
-        final float newTemperature = Mth.clamp(temperature + delta, MIN_TEMPERATURE, MAX_TEMPERATURE);
+        final float newTemperature = Math.clamp(temperature + delta, MIN_TEMPERATURE, MAX_TEMPERATURE);
         if (newTemperature != temperature) {
             temperature = newTemperature;
             setChanged();
@@ -295,7 +294,7 @@ public class FragmentalHeaterBlockEntity extends BlockEntity implements BalmCont
     }
 
     public int getComparatorOutput() {
-        return Mth.clamp(Math.round((temperature - MIN_TEMPERATURE) / (MAX_TEMPERATURE - MIN_TEMPERATURE) * 15f), 0, 15);
+        return Math.clamp(Math.round((temperature - MIN_TEMPERATURE) / (MAX_TEMPERATURE - MIN_TEMPERATURE) * 15f), 0, 15);
     }
 
     @Override
@@ -335,7 +334,7 @@ public class FragmentalHeaterBlockEntity extends BlockEntity implements BalmCont
     }
 
     @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+    public CompoundTag getUpdateTag(HolderGetter.Provider registries) {
         return BalmBlockEntityUtils.createUpdateTag(registries, this::saveAdditional);
     }
 
@@ -354,6 +353,6 @@ public class FragmentalHeaterBlockEntity extends BlockEntity implements BalmCont
             processingTicks[i] = input.getIntOr("ProcessingTicks" + i, 0);
             maxProcessingTicks[i] = input.getIntOr("MaxProcessingTicks" + i, 0);
         }
-        temperature = Mth.clamp(input.getFloatOr("Temperature", 0f), MIN_TEMPERATURE, MAX_TEMPERATURE);
+        temperature = Math.clamp(input.getFloatOr("Temperature", 0f), MIN_TEMPERATURE, MAX_TEMPERATURE);
     }
 }

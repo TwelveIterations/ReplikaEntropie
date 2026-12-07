@@ -1,9 +1,8 @@
 package net.blay09.mods.replikaentropie.menu;
 
 import net.blay09.mods.replikaentropie.block.entity.CobblescrapBlockEntity;
-import net.blay09.mods.replikaentropie.menu.slot.IngredientSlot;
 import net.blay09.mods.replikaentropie.menu.slot.OutputSlot;
-import net.blay09.mods.replikaentropie.util.QuickMove;
+import net.blay09.mods.balm.world.inventory.QuickMove;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;

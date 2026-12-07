@@ -21,7 +21,7 @@ public class RecyclerSlot extends Slot {
     private int currentIconIndex;
 
     public RecyclerSlot(Container container, int slot, int x, int y) {
-        super(container, slot, x, y);
+        super(container, slot, x, y, Section.INPUT);
     }
 
     @Override

@@ -55,8 +55,8 @@ public class BiomassHarvesterMinecart extends AbstractMinecartContainer implemen
         @Override
         public int get(int index) {
             return switch (index) {
-                case BiomassHarvesterMenu.DATA_CURRENT_POWER -> energyStorage.getEnergy();
-                case BiomassHarvesterMenu.DATA_MAX_POWER -> energyStorage.getCapacity();
+                case BiomassHarvesterMenu.DATA_CURRENT_POWER -> Math.toIntExact(energyStorage.getEnergy());
+                case BiomassHarvesterMenu.DATA_MAX_POWER -> Math.toIntExact(energyStorage.getCapacity());
                 default -> 0;
             };
         }

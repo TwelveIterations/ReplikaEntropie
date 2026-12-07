@@ -6,7 +6,7 @@ import net.blay09.mods.replikaentropie.client.gui.components.FluidTankDisplay;
 import net.blay09.mods.replikaentropie.menu.CobblescrapMenu;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
@@ -33,10 +33,10 @@ public class CobblescrapScreen extends AbstractContainerScreen<CobblescrapMenu> 
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-        super.extractBackground(graphics, mouseX, mouseY, a);
+    public void extractBackground(GuiGraphicsExtractor graphics) {
+        super.extractBackground(graphics);
 
-        graphics.blit(RenderPipelines.GUI_TEXTURED, BACKGROUND, leftPos, topPos, 0, 0, imageWidth, imageHeight, 256, 256);
+        graphics.blit(GuiPipeline.TEXTURED, BACKGROUND, leftPos, topPos, 0, 0, imageWidth, imageHeight, 256, 256);
 
         final var inputProgress = menu.getProcessingProgress();
         progressLeftRenderer.render(graphics, leftPos, topPos, inputProgress);
@@ -46,16 +46,16 @@ public class CobblescrapScreen extends AbstractContainerScreen<CobblescrapMenu> 
     }
 
     @Override
-    protected void extractTooltip(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
-        if (waterTankRenderer.extractFullTooltip(graphics, font, leftPos, topPos, mouseX, mouseY)) {
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        super.extractRenderState(graphics);
+        if (waterTankRenderer.extractFullTooltip(graphics, font, leftPos, topPos)) {
             return;
         }
 
-        if (lavaTankRenderer.extractFullTooltip(graphics, font, leftPos, topPos, mouseX, mouseY)) {
+        if (lavaTankRenderer.extractFullTooltip(graphics, font, leftPos, topPos)) {
             return;
         }
 
-        super.extractTooltip(graphics, mouseX, mouseY);
     }
 
 }

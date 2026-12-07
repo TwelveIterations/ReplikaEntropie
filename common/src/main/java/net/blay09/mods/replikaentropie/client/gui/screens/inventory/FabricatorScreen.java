@@ -9,7 +9,7 @@ import net.blay09.mods.replikaentropie.menu.slot.FabricatorRecipeSlot;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
@@ -43,13 +43,13 @@ public class FabricatorScreen extends AbstractContainerScreen<FabricatorMenu> {
     }
 
     @Override
-    public void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-        super.extractContents(graphics, mouseX, mouseY, a);
+    public void extractContents(GuiGraphicsExtractor graphics) {
+        super.extractContents(graphics);
 
         for (final var slot : menu.slots) {
             if (slot instanceof FabricatorRecipeSlot fabricatorRecipeSlot) {
                 if (menu.isInfinitelyQueued(fabricatorRecipeSlot)) {
-                    graphics.blit(RenderPipelines.GUI_TEXTURED, BACKGROUND, leftPos + slot.x, topPos + slot.y, 176, 30, 16, 16, 256, 256);
+                    graphics.blit(GuiPipeline.TEXTURED, BACKGROUND, leftPos + slot.x, topPos + slot.y, 176, 30, 16, 16, 256, 256);
                 } else {
                     final var count = menu.getQueuedCount(fabricatorRecipeSlot);
                     if (count > 0) {
@@ -59,19 +59,19 @@ public class FabricatorScreen extends AbstractContainerScreen<FabricatorMenu> {
                     }
                 }
             } else if (slot instanceof FabricatorBufferSlot) {
-                graphics.blit(RenderPipelines.GUI_TEXTURED, BACKGROUND, leftPos + slot.x, topPos + slot.y + 1, 198, 0, 16, 16, 256, 256);
+                graphics.blit(GuiPipeline.TEXTURED, BACKGROUND, leftPos + slot.x, topPos + slot.y + 1, 198, 0, 16, 16, 256, 256);
             }
         }
 
-        graphics.blit(RenderPipelines.GUI_TEXTURED, BACKGROUND, leftPos + 145, topPos + 46, 145, 46, 18, 4, 256, 256);
+        graphics.blit(GuiPipeline.TEXTURED, BACKGROUND, leftPos + 145, topPos + 46, 145, 46, 18, 4, 256, 256);
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-        super.extractBackground(graphics, mouseX, mouseY, a);
-        graphics.blit(RenderPipelines.GUI_TEXTURED, BACKGROUND, leftPos, topPos, 0, 0, imageWidth, imageHeight, 256, 256);
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, LEFT_WING, leftPos - 27, topPos + 7, 24, 90);
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, LEFT_WING, leftPos - 29, topPos + 98, 28, 28);
+    public void extractBackground(GuiGraphicsExtractor graphics) {
+        super.extractBackground(graphics);
+        graphics.blit(GuiPipeline.TEXTURED, BACKGROUND, leftPos, topPos, 0, 0, imageWidth, imageHeight, 256, 256);
+        graphics.blitSprite(GuiPipeline.TEXTURED, LEFT_WING, leftPos - 27, topPos + 7, 24, 90);
+        graphics.blitSprite(GuiPipeline.TEXTURED, LEFT_WING, leftPos - 29, topPos + 98, 28, 28);
 
         if (menu.isMissingScrap()) {
             final var x = leftPos + 37;
@@ -100,8 +100,11 @@ public class FabricatorScreen extends AbstractContainerScreen<FabricatorMenu> {
     }
 
     @Override
-    protected void extractTooltip(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
-        if (energyBar.extractTooltip(graphics, font, leftPos, topPos, mouseX, mouseY, menu.getCurrentPower(), menu.getMaxPower())) {
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        super.extractRenderState(graphics);
+        final var hoveredSlotWidget = getHoveredSlot();
+        final var hoveredSlot = hoveredSlotWidget != null ? hoveredSlotWidget.slot() : null;
+        if (energyBar.extractTooltip(graphics, font, leftPos, topPos, menu.getCurrentPower(), menu.getMaxPower())) {
             return;
         }
 
@@ -109,7 +112,7 @@ public class FabricatorScreen extends AbstractContainerScreen<FabricatorMenu> {
             final var display = menu.getDisplay(recipeSlot);
             if (display != null) {
                 final var itemStack = recipeSlot.getItem();
-                final var tooltip = new ArrayList<>(getTooltipFromContainerItem(itemStack));
+                final var tooltip = new ArrayList<>(getTooltipFromItem(minecraft, itemStack));
 
                 if (display.scrap() > 0) {
                     tooltip.add(Component.translatable("gui.replikaentropie.fabricator.tooltip.scrap", display.scrap()).withStyle(ChatFormatting.DARK_AQUA));
@@ -128,11 +131,9 @@ public class FabricatorScreen extends AbstractContainerScreen<FabricatorMenu> {
                 }
 
                 if (menu.getCarried().isEmpty()) {
-                    graphics.setTooltipForNextFrame(font, tooltip, Optional.empty(), mouseX, mouseY);
+                    graphics.setTooltipForNextFrame(font, tooltip, Optional.empty(), graphics.mouseX(), graphics.mouseY());
                 }
             }
-        } else {
-            super.extractTooltip(graphics, mouseX, mouseY);
         }
     }
 

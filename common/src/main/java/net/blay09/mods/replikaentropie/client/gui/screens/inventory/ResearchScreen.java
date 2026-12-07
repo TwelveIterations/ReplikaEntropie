@@ -7,15 +7,15 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.ContainerInput;
-import net.minecraft.world.inventory.Slot;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
@@ -67,15 +67,15 @@ public class ResearchScreen extends AbstractContainerScreen<ResearchMenu> {
     }
 
     @Override
-    protected void slotClicked(Slot slot, int slotId, int mouseButton, ContainerInput type) {
-        if (slot instanceof ResearchEntrySlot researchEntrySlot) {
+    protected void slotClicked(@Nullable SlotWidget slotWidget, int slotId, int buttonNum, ContainerInput containerInput) {
+        if (slotWidget != null && slotWidget.slot() instanceof ResearchEntrySlot researchEntrySlot) {
             final var researchEntry = researchEntrySlot.getResearchEntry();
             if (researchEntry != null) {
                 lastSelectedResearchId = researchEntry.id();
             }
         }
 
-        super.slotClicked(slot, slotId, mouseButton, type);
+        super.slotClicked(slotWidget, slotId, buttonNum, containerInput);
     }
 
     @Override
@@ -128,46 +128,46 @@ public class ResearchScreen extends AbstractContainerScreen<ResearchMenu> {
                             && researchEntrySlot.getResearchEntry() != null
                             && researchEntrySlot.getResearchEntry().id().equals(lastSelectedResearchId))
                     .findFirst()
-                    .ifPresent(it -> slotClicked(it, it.index, 0, ContainerInput.PICKUP));
+                    .ifPresent(it -> slotClicked(null, it.index, 0, ContainerInput.PICKUP));
         }
     }
 
     private void updateButtonStates() {
         if (menu.clientCanPrintSelected()) {
-            emptyButton.visible = false;
-            decryptButton.visible = false;
-            continueButton.visible = false;
-            printButton.visible = true;
-            missingIngredientsButton.visible = false;
+            emptyButton.setVisible(false);
+            decryptButton.setVisible(false);
+            continueButton.setVisible(false);
+            printButton.setVisible(true);
+            missingIngredientsButton.setVisible(false);
         } else if (menu.clientCanDecryptSelected()) {
-            emptyButton.visible = false;
-            decryptButton.visible = false;
-            continueButton.visible = true;
-            printButton.visible = false;
-            missingIngredientsButton.visible = false;
+            emptyButton.setVisible(false);
+            decryptButton.setVisible(false);
+            continueButton.setVisible(true);
+            printButton.setVisible(false);
+            missingIngredientsButton.setVisible(false);
         } else if (menu.clientCanUnlockSelected()) {
-            emptyButton.visible = false;
-            decryptButton.visible = true;
-            continueButton.visible = false;
-            printButton.visible = false;
-            missingIngredientsButton.visible = false;
+            emptyButton.setVisible(false);
+            decryptButton.setVisible(true);
+            continueButton.setVisible(false);
+            printButton.setVisible(false);
+            missingIngredientsButton.setVisible(false);
         } else if (menu.clientMissingIngredients()) {
-            emptyButton.visible = false;
-            decryptButton.visible = false;
-            continueButton.visible = false;
-            printButton.visible = false;
-            missingIngredientsButton.visible = true;
+            emptyButton.setVisible(false);
+            decryptButton.setVisible(false);
+            continueButton.setVisible(false);
+            printButton.setVisible(false);
+            missingIngredientsButton.setVisible(true);
         } else {
-            emptyButton.visible = true;
-            decryptButton.visible = false;
-            continueButton.visible = false;
-            printButton.visible = false;
-            missingIngredientsButton.visible = false;
+            emptyButton.setVisible(true);
+            decryptButton.setVisible(false);
+            continueButton.setVisible(false);
+            printButton.setVisible(false);
+            missingIngredientsButton.setVisible(false);
         }
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+    public void extractBackground(GuiGraphicsExtractor graphics) {
         if (menu.isScrollOffsetDirty()) {
             setCurrentOffset(currentOffset);
             menu.setScrollOffsetDirty(false);
@@ -177,7 +177,7 @@ public class ResearchScreen extends AbstractContainerScreen<ResearchMenu> {
             float pixelsPerFilter = (SCROLLBAR_HEIGHT - scrollBarScaledHeight) / (float) Math.max(1,
                     (int) Math.ceil(menu.getEntryCount() / (float) VISIBLE_COLS) - VISIBLE_ROWS);
             if (pixelsPerFilter != 0) {
-                int numberOfFiltersMoved = (int) ((mouseY - mouseClickY) / pixelsPerFilter);
+                int numberOfFiltersMoved = (int) ((graphics.mouseY() - mouseClickY) / pixelsPerFilter);
                 if (numberOfFiltersMoved != lastNumberOfMoves) {
                     setCurrentOffset(indexWhenClicked + numberOfFiltersMoved);
                     lastNumberOfMoves = numberOfFiltersMoved;
@@ -187,7 +187,7 @@ public class ResearchScreen extends AbstractContainerScreen<ResearchMenu> {
 
         updateButtonStates();
 
-        graphics.blit(RenderPipelines.GUI_TEXTURED, BACKGROUND, leftPos, topPos, 0, 0, imageWidth, imageHeight, 256, 256);
+        graphics.blit(GuiPipeline.TEXTURED, BACKGROUND, leftPos, topPos, 0, 0, imageWidth, imageHeight, 256, 256);
 
         for (final var slot : menu.slots) {
             if (slot instanceof ResearchCostSlot researchCostSlot) {
@@ -215,7 +215,7 @@ public class ResearchScreen extends AbstractContainerScreen<ResearchMenu> {
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY) {
+    protected void extractLabels(GuiGraphicsExtractor guiGraphics) {
         guiGraphics.text(font, title, titleLabelX, titleLabelY, 0xFF404040, false);
 
         final var selectedResearch = menu.getClientSelectedResearch();
@@ -244,21 +244,24 @@ public class ResearchScreen extends AbstractContainerScreen<ResearchMenu> {
                 .withStyle(ChatFormatting.DARK_GREEN);
         guiGraphics.centeredText(font, dataCollectedText, 63, 159, 0xFFFFFFFF);
 
-        if (selectedResearch != null && selectedResearch.state() == ResearchMenu.MenuResearchState.UNLOCKED && emptyButton.visible) {
+        if (selectedResearch != null && selectedResearch.state() == ResearchMenu.MenuResearchState.UNLOCKED && emptyButton.isVisible()) {
             final var unlockedText = Component.translatable("gui.replikaentropie.sky_scraper.unlocked").withStyle(ChatFormatting.DARK_GREEN);
             guiGraphics.centeredText(font, unlockedText, emptyButton.getX() - leftPos + emptyButton.getWidth() / 2, emptyButton.getY() - topPos + emptyButton.getHeight() / 2 - font.lineHeight / 2, 0xFFFFFFFF);
         }
     }
 
     @Override
-    protected void extractTooltip(GuiGraphicsExtractor graphics, int x, int y) {
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        super.extractRenderState(graphics);
+        final var hoveredSlotWidget = getHoveredSlot();
+        final var hoveredSlot = hoveredSlotWidget != null ? hoveredSlotWidget.slot() : null;
         if (menu.getCarried().isEmpty()) {
             if (hoveredSlot instanceof ResearchEntrySlot researchEntrySlot) {
                 final var researchEntry = researchEntrySlot.getResearchEntry();
                 if (researchEntry != null) {
                     final var iconItem = researchEntrySlot.getItem();
                     final List<Component> tooltip = List.of(researchEntry.title());
-                    graphics.setTooltipForNextFrame(font, tooltip, iconItem.getTooltipImage(), x, y);
+                    graphics.setTooltipForNextFrame(font, tooltip, iconItem.getTooltipImage(), graphics.mouseX(), graphics.mouseY());
                 }
             } else if (hoveredSlot instanceof ResearchCostSlot researchCostSlot) {
                 if (researchCostSlot.getCost() > 0) {
@@ -269,7 +272,7 @@ public class ResearchScreen extends AbstractContainerScreen<ResearchMenu> {
                     final var subtitle = Component.translatable("gui.replikaentropie.sky_scraper.cost.tooltip", available, cost)
                             .withStyle(available >= cost ? ChatFormatting.GREEN : ChatFormatting.RED);
                     final List<Component> tooltip = List.of(title, subtitle);
-                    graphics.setTooltipForNextFrame(font, tooltip, itemStack.getTooltipImage(), x, y);
+                    graphics.setTooltipForNextFrame(font, tooltip, itemStack.getTooltipImage(), graphics.mouseX(), graphics.mouseY());
                 }
             }
         }

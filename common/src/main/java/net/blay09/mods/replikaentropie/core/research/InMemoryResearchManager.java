@@ -1,6 +1,8 @@
 package net.blay09.mods.replikaentropie.core.research;
 
 import net.blay09.mods.replikaentropie.core.nonogram.NonogramState;
+import net.blay09.mods.replikaentropie.registry.Research;
+import net.minecraft.core.Holder;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
 
@@ -24,8 +26,8 @@ public class InMemoryResearchManager implements ResearchManager {
     }
 
     @Override
-    public void updateResearch(Player player, Identifier id, ResearchState state) {
-        researchStates.put(id, state);
+    public void updateResearch(Player player, Holder.Reference<Research> research, ResearchState state) {
+        researchStates.put(research.key().identifier(), state);
     }
 
     @Override

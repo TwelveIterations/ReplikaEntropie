@@ -1,6 +1,8 @@
 package net.blay09.mods.replikaentropie.core.research;
 
 import net.blay09.mods.replikaentropie.core.nonogram.NonogramState;
+import net.blay09.mods.replikaentropie.registry.Research;
+import net.minecraft.core.Holder;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
 
@@ -27,8 +29,8 @@ public class ResearchManagers {
         return getManager(player).getNonogramState(player, id);
     }
 
-    public static void updateResearch(Player player, Identifier id, ResearchState state) {
-        getManager(player).updateResearch(player, id, state);
+    public static void updateResearch(Player player, Holder.Reference<Research> research, ResearchState state) {
+        getManager(player).updateResearch(player, research, state);
     }
 
     public static void updateNonogram(Player player, Identifier id, NonogramState state) {

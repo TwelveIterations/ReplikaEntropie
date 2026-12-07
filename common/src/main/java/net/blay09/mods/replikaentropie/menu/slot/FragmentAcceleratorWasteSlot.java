@@ -11,7 +11,7 @@ public class FragmentAcceleratorWasteSlot extends Slot {
     public static final Identifier ICON = id("container/slot/waste_barrel");
 
     public FragmentAcceleratorWasteSlot(Container container, int i, int x, int y) {
-        super(container, i, x, y);
+        super(container, i, x, y, Section.RESULT);
     }
 
     @Override

@@ -18,7 +18,7 @@ import net.minecraft.world.level.storage.ValueOutput;
 import org.jspecify.annotations.Nullable;
 
 public class FunnelBlockEntity extends BlockEntity implements BalmFluidTankProvider {
-    private static final int FLUID_CAPACITY = 4 * FluidUnits.BUCKET;
+    private static final long FLUID_CAPACITY = 4 * FluidUnits.BUCKET;
 
     private final DefaultFluidTank fluidTank = new DefaultFluidTank(FLUID_CAPACITY) {
         @Override
@@ -52,10 +52,10 @@ public class FunnelBlockEntity extends BlockEntity implements BalmFluidTankProvi
                 continue;
             }
             final Fluid fluid = sourceTank.getFluid(slot);
-            final int simulatedDrain = sourceTank.drain(slot, fluid, Integer.MAX_VALUE, true);
-            final int accepted = fluidTank.fill(0, fluid, simulatedDrain, true);
+            final long simulatedDrain = sourceTank.drain(slot, fluid, Long.MAX_VALUE, true);
+            final long accepted = fluidTank.fill(0, fluid, simulatedDrain, true);
             if (accepted > 0) {
-                final int drained = sourceTank.drain(slot, fluid, accepted, false);
+                final long drained = sourceTank.drain(slot, fluid, accepted, false);
                 fluidTank.fill(0, fluid, drained, false);
                 return;
             }
@@ -77,9 +77,9 @@ public class FunnelBlockEntity extends BlockEntity implements BalmFluidTankProvi
 
         final Fluid fluid = fluidTank.getFluid(0);
         for (int slot = 0; slot < targetTank.getSlotCount(); slot++) {
-            final int accepted = targetTank.fill(slot, fluid, fluidTank.getAmount(0), true);
+            final long accepted = targetTank.fill(slot, fluid, fluidTank.getAmount(0), true);
             if (accepted > 0) {
-                final int drained = fluidTank.drain(0, fluid, accepted, false);
+                final long drained = fluidTank.drain(0, fluid, accepted, false);
                 targetTank.fill(slot, fluid, drained, false);
                 return;
             }
@@ -121,12 +121,12 @@ public class FunnelBlockEntity extends BlockEntity implements BalmFluidTankProvi
         }
 
         @Override
-        public int fill(int slot, Fluid fluid, int maxFill, boolean simulate) {
+        public long fill(int slot, Fluid fluid, long maxFill, boolean simulate) {
             return allowFill ? fluidTank.fill(slot, fluid, maxFill, simulate) : 0;
         }
 
         @Override
-        public int drain(int slot, Fluid fluid, int maxDrain, boolean simulate) {
+        public long drain(int slot, Fluid fluid, long maxDrain, boolean simulate) {
             if (!allowDrain) {
                 return 0;
             }
@@ -140,22 +140,22 @@ public class FunnelBlockEntity extends BlockEntity implements BalmFluidTankProvi
         }
 
         @Override
-        public void setFluid(int slot, Fluid fluid, int amount) {
+        public void setFluid(int slot, Fluid fluid, long amount) {
             fluidTank.setFluid(slot, fluid, amount);
         }
 
         @Override
-        public int getAmount(int slot) {
+        public long getAmount(int slot) {
             return fluidTank.getAmount(slot);
         }
 
         @Override
-        public void setAmount(int slot, int amount) {
+        public void setAmount(int slot, long amount) {
             fluidTank.setAmount(slot, amount);
         }
 
         @Override
-        public int getCapacity(int slot) {
+        public long getCapacity(int slot) {
             return fluidTank.getCapacity(slot);
         }
 

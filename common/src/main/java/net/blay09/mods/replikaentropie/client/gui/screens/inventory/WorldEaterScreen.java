@@ -7,7 +7,7 @@ import net.blay09.mods.replikaentropie.menu.WorldEaterMenu;
 import net.blay09.mods.replikaentropie.menu.slot.ReadonlySlot;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
@@ -49,27 +49,27 @@ public class WorldEaterScreen extends AbstractContainerScreen<WorldEaterMenu> {
     }
 
     @Override
-    public void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-        super.extractContents(graphics, mouseX, mouseY, a);
+    public void extractContents(GuiGraphicsExtractor graphics) {
+        super.extractContents(graphics);
 
         for (final var slot : menu.slots) {
             if (slot instanceof ReadonlySlot) {
                 if (menu.isDestroying() && menu.getCurrentDestroySlot() == slot.getContainerSlot()) {
                     final var destroyProgress = menu.getDestroyingProgress();
-                    final var frameIndex = Mth.clamp((int) (destroyProgress * 8), 0, 8);
-                    graphics.blit(RenderPipelines.GUI_TEXTURED, BACKGROUND, leftPos + slot.x, topPos + slot.y, 176, 16 + frameIndex * 16, 16, 16, 256, 256);
+                    final var frameIndex = Math.clamp((int) (destroyProgress * 8), 0, 8);
+                    graphics.blit(GuiPipeline.TEXTURED, BACKGROUND, leftPos + slot.x, topPos + slot.y, 176, 16 + frameIndex * 16, 16, 16, 256, 256);
                 }
 
-                graphics.blit(RenderPipelines.GUI_TEXTURED, BACKGROUND, leftPos + slot.x, topPos + slot.y, 176, 0, 16, 16, 256, 256);
+                graphics.blit(GuiPipeline.TEXTURED, BACKGROUND, leftPos + slot.x, topPos + slot.y, 176, 0, 16, 16, 256, 256);
             }
         }
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-        graphics.blit(RenderPipelines.GUI_TEXTURED, BACKGROUND, leftPos, topPos, 0, 0, imageWidth, imageHeight, 256, 256);
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, LEFT_WING, leftPos - 27, topPos + 1, 24, 90);
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, LEFT_WING, leftPos - 29, topPos + 92, 28, 28);
+    public void extractBackground(GuiGraphicsExtractor graphics) {
+        graphics.blit(GuiPipeline.TEXTURED, BACKGROUND, leftPos, topPos, 0, 0, imageWidth, imageHeight, 256, 256);
+        graphics.blitSprite(GuiPipeline.TEXTURED, LEFT_WING, leftPos - 27, topPos + 1, 24, 90);
+        graphics.blitSprite(GuiPipeline.TEXTURED, LEFT_WING, leftPos - 29, topPos + 92, 28, 28);
 
         if (menu.isScanning()) {
             scanningProgressRenderer.render(graphics, leftPos, topPos, menu.getScanningProgress());
@@ -81,12 +81,12 @@ public class WorldEaterScreen extends AbstractContainerScreen<WorldEaterMenu> {
     }
 
     @Override
-    protected void extractTooltip(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
-        if (energyBar.extractTooltip(graphics, font, leftPos, topPos, mouseX, mouseY, menu.getCurrentPower(), menu.getMaxPower())) {
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        super.extractRenderState(graphics);
+        if (energyBar.extractTooltip(graphics, font, leftPos, topPos, menu.getCurrentPower(), menu.getMaxPower())) {
             return;
         }
 
-        super.extractTooltip(graphics, mouseX, mouseY);
     }
 
 }

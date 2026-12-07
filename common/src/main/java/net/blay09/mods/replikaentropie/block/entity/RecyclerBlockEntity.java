@@ -68,8 +68,8 @@ public class RecyclerBlockEntity extends BlockEntity implements BalmContainerPro
             return switch (index) {
                 case RecyclerMenu.DATA_PROCESSING_TIME -> processingTicks;
                 case RecyclerMenu.DATA_MAX_PROCESSING_TIME -> PROCESSING_TICKS;
-                case RecyclerMenu.DATA_CURRENT_POWER -> energyStorage.getEnergy();
-                case RecyclerMenu.DATA_MAX_POWER -> energyStorage.getCapacity();
+                case RecyclerMenu.DATA_CURRENT_POWER -> Math.toIntExact(energyStorage.getEnergy());
+                case RecyclerMenu.DATA_MAX_POWER -> Math.toIntExact(energyStorage.getCapacity());
                 case RecyclerMenu.DATA_OVERHEATED -> energyStorage.isOverheated(level) ? 1 : 0;
                 default -> 0;
             };

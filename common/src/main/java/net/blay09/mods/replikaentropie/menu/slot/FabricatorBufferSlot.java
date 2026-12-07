@@ -4,7 +4,7 @@ import net.minecraft.world.Container;
 
 public class FabricatorBufferSlot extends ReadonlySlot {
     public FabricatorBufferSlot(Container container, int slot, int x, int y) {
-        super(container, slot, x, y);
+        super(container, slot, x, y, Section.CONTAINER);
     }
 
     @Override

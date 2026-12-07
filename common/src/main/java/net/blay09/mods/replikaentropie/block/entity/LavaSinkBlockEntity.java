@@ -37,8 +37,8 @@ public class LavaSinkBlockEntity extends BlockEntity implements BalmContainerPro
     public static final int BUCKET_SLOT = 1;
     public static final int CONTAINER_SIZE = 2;
     public static final int PROCESSING_TICKS = 50;
-    public static final int LAVA_PER_OPERATION = 250 * FluidUnits.MILLIBUCKET;
-    public static final int LAVA_CAPACITY = 4 * FluidUnits.BUCKET;
+    public static final long LAVA_PER_OPERATION = 250 * FluidUnits.MILLIBUCKET;
+    public static final long LAVA_CAPACITY = 4 * FluidUnits.BUCKET;
 
     private final DefaultContainer backingContainer = new DefaultContainer(CONTAINER_SIZE) {
         @Override
@@ -77,8 +77,8 @@ public class LavaSinkBlockEntity extends BlockEntity implements BalmContainerPro
             return switch (index) {
                 case LavaSinkMenu.DATA_PROCESSING_TICKS -> processingTicks;
                 case LavaSinkMenu.DATA_MAX_PROCESSING_TICKS -> PROCESSING_TICKS;
-                case LavaSinkMenu.DATA_LAVA_TANK -> FluidUnits.toMillibuckets(lavaTank.getAmount(0));
-                case LavaSinkMenu.DATA_MAX_LAVA_TANK -> FluidUnits.toMillibuckets(lavaTank.getCapacity(0));
+                case LavaSinkMenu.DATA_LAVA_TANK -> Math.toIntExact(FluidUnits.toMillibuckets(lavaTank.getAmount(0)));
+                case LavaSinkMenu.DATA_MAX_LAVA_TANK -> Math.toIntExact(FluidUnits.toMillibuckets(lavaTank.getCapacity(0)));
                 default -> 0;
             };
         }
@@ -161,8 +161,8 @@ public class LavaSinkBlockEntity extends BlockEntity implements BalmContainerPro
                     if (!targetTank.canFill(slot, Fluids.LAVA)) {
                         continue;
                     }
-                    final int maxTransfer = lavaTank.getAmount(0);
-                    final int accepted = targetTank.fill(slot, Fluids.LAVA, maxTransfer, true);
+                    final long maxTransfer = lavaTank.getAmount(0);
+                    final long accepted = targetTank.fill(slot, Fluids.LAVA, maxTransfer, true);
                     if (accepted > 0) {
                         lavaTank.drain(0, Fluids.LAVA, accepted, false);
                         targetTank.fill(slot, Fluids.LAVA, accepted, false);

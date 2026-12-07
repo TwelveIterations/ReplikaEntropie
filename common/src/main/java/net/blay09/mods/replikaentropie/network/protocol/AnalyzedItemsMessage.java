@@ -1,8 +1,8 @@
 package net.blay09.mods.replikaentropie.network.protocol;
 
 import net.blay09.mods.replikaentropie.core.analyzer.Analyzer;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -20,7 +20,7 @@ public record AnalyzedItemsMessage(boolean reset, List<Item> items) implements C
     public static final StreamCodec<RegistryFriendlyByteBuf, AnalyzedItemsMessage> STREAM_CODEC = StreamCodec.composite(
             ByteBufCodecs.BOOL,
             AnalyzedItemsMessage::reset,
-            ByteBufCodecs.idMapper(BuiltInRegistries.ITEM).apply(ByteBufCodecs.list()),
+            ByteBufCodecs.registry(Registries.ITEM).apply(ByteBufCodecs.list()),
             AnalyzedItemsMessage::items,
             AnalyzedItemsMessage::new
     );

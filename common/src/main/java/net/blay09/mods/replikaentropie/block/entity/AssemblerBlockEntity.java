@@ -78,8 +78,8 @@ public class AssemblerBlockEntity extends BlockEntity implements BalmContainerPr
             return switch (index) {
                 case AssemblerMenu.DATA_PROCESSING_TIME -> processingTicks;
                 case AssemblerMenu.DATA_MAX_PROCESSING_TIME -> PROCESSING_TICKS;
-                case AssemblerMenu.DATA_CURRENT_POWER -> energyStorage.getEnergy();
-                case AssemblerMenu.DATA_MAX_POWER -> energyStorage.getCapacity();
+                case AssemblerMenu.DATA_CURRENT_POWER -> Math.toIntExact(energyStorage.getEnergy());
+                case AssemblerMenu.DATA_MAX_POWER -> Math.toIntExact(energyStorage.getCapacity());
                 case AssemblerMenu.DATA_OVERHEATED -> energyStorage.isOverheated(level) ? 1 : 0;
                 default -> 0;
             };

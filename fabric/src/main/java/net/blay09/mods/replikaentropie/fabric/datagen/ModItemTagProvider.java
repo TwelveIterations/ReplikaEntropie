@@ -16,6 +16,10 @@ public class ModItemTagProvider extends FabricTagsProvider.ItemTagsProvider {
 
     @Override
     protected void addTags(HolderLookup.Provider lookup) {
+        tag(ModItemTags.REPAIRS_REPLIKA_ARMOR);
+        tag(ModItemTags.REPAIRS_BIOSTEEL_ARMOR);
+        tag(ModItemTags.REPAIRS_HAZMAT_ARMOR);
+
         tag(ModItemTags.CHARGEABLE).add(
                 ModItems.nullphaser.asResourceKey(),
                 ModItems.oreVacuum.asResourceKey(),

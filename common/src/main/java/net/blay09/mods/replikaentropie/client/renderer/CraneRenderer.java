@@ -172,7 +172,7 @@ public class CraneRenderer implements BlockEntityRenderer<CraneBlockEntity, Cran
     }
 
     private static float stageProgress(float animationTicks, int startTick, int durationTicks) {
-        return Mth.clamp((animationTicks - startTick) / durationTicks, 0f, 1f);
+        return Math.clamp((animationTicks - startTick) / durationTicks, 0f, 1f);
     }
 
     private static float smoothProgress(float animationTicks, int startTick, int durationTicks) {

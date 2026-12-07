@@ -3,7 +3,6 @@ package net.blay09.mods.replikaentropie.core.abilities;
 import net.blay09.mods.balm.Balm;
 import net.blay09.mods.replikaentropie.ReplikaEntropie;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.util.Mth;
 
 public class DarknessTracker {
 
@@ -14,9 +13,9 @@ public class DarknessTracker {
     public static void tick(ServerPlayer player) {
         final var light = player.level().getMaxLocalRawBrightness(player.blockPosition());
         if (light > DARK_LIGHT_LEVEL_MAX) {
-            set(player, Mth.clamp(get(player) - 1, 0, THRESHOLD_TICKS));
+            set(player, Math.clamp(get(player) - 1, 0, THRESHOLD_TICKS));
         } else {
-            set(player, Mth.clamp(get(player) + 1, 0, THRESHOLD_TICKS));
+            set(player, Math.clamp(get(player) + 1, 0, THRESHOLD_TICKS));
         }
     }
 
@@ -47,6 +46,6 @@ public class DarknessTracker {
         if (modData.isEmpty()) {
             data.put(ReplikaEntropie.MOD_ID, modData);
         }
-        modData.putInt(TAG_KEY, Mth.clamp(value, 0, THRESHOLD_TICKS));
+        modData.putInt(TAG_KEY, Math.clamp(value, 0, THRESHOLD_TICKS));
     }
 }

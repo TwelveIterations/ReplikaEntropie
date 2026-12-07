@@ -3,13 +3,14 @@ package net.blay09.mods.replikaentropie.client.gui.components;
 import net.blay09.mods.balm.Balm;
 import net.blay09.mods.replikaentropie.network.protocol.MakeshiftPowerMessage;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.ImageButton;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.WidgetSprites;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.client.input.InputWithModifiers;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 
@@ -47,20 +48,20 @@ public class MakeshiftPowerButton extends ImageButton {
     @Override
     public void playDownSound(SoundManager soundManager) {
         if (isOverheated()) {
-            soundManager.play(SimpleSoundInstance.forUI(SoundEvents.FIRE_EXTINGUISH, 0.9f + (float) (Math.random() * 0.2f), 0.35f));
+            soundManager.play(SimpleSoundInstance.forUI(BuiltInRegistries.SOUND_EVENT.get(SoundEvents.FIRE_EXTINGUISH.location()).orElseThrow(), 0.9f + (float) (Math.random() * 0.2f), 0.35f));
             return;
         }
 
-        soundManager.play(SimpleSoundInstance.forUI(soundCounter % 2 == 0 ? SoundEvents.PISTON_EXTEND : SoundEvents.PISTON_CONTRACT, (float) (0.8f + Math.random() * 0.4f)));
-        soundManager.play(SimpleSoundInstance.forUI(SoundEvents.FLINTANDSTEEL_USE, (float) (0.8f + Math.random() * 0.4f)));
-        soundManager.play(SimpleSoundInstance.forUI(SoundEvents.REDSTONE_TORCH_BURNOUT, 1f + (float) (0.8f + Math.random() * 0.4f)));
+        soundManager.play(SimpleSoundInstance.forUI(BuiltInRegistries.SOUND_EVENT.get((soundCounter % 2 == 0 ? SoundEvents.PISTON_EXTEND : SoundEvents.PISTON_CONTRACT).location()).orElseThrow(), (float) (0.8f + Math.random() * 0.4f), 0.25f));
+        soundManager.play(SimpleSoundInstance.forUI(BuiltInRegistries.SOUND_EVENT.get(SoundEvents.FLINTANDSTEEL_USE.location()).orElseThrow(), (float) (0.8f + Math.random() * 0.4f), 0.25f));
+        soundManager.play(SimpleSoundInstance.forUI(BuiltInRegistries.SOUND_EVENT.get(SoundEvents.REDSTONE_TORCH_BURNOUT.location()).orElseThrow(), 1f + (float) (0.8f + Math.random() * 0.4f), 0.25f));
         soundCounter++;
     }
 
     @Override
-    public void extractContents(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
+    public void extractContents(GuiGraphicsExtractor guiGraphics) {
         final var sprites = isOverheated() ? OVERHEATED_SPRITES : SPRITES;
-        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprites.get(isActive(), isHoveredOrFocused()), getX(), getY(), width, height);
+        guiGraphics.blitSprite(GuiPipeline.TEXTURED, sprites.get(isActive(), isHighlighted()), getX(), getY(), width, height);
     }
 
     private boolean isOverheated() {

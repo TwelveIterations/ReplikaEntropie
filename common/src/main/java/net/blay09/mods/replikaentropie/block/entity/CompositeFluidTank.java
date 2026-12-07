@@ -15,12 +15,12 @@ public class CompositeFluidTank implements FluidTank {
     }
 
     @Override
-    public int fill(int slot, Fluid fluid, int maxFill, boolean simulate) {
+    public long fill(int slot, Fluid fluid, long maxFill, boolean simulate) {
         return isValidSlot(slot) ? tanks.get(slot).fill(0, fluid, maxFill, simulate) : 0;
     }
 
     @Override
-    public int drain(int slot, Fluid fluid, int maxDrain, boolean simulate) {
+    public long drain(int slot, Fluid fluid, long maxDrain, boolean simulate) {
         return isValidSlot(slot) ? tanks.get(slot).drain(0, fluid, maxDrain, simulate) : 0;
     }
 
@@ -30,26 +30,26 @@ public class CompositeFluidTank implements FluidTank {
     }
 
     @Override
-    public void setFluid(int slot, Fluid fluid, int amount) {
+    public void setFluid(int slot, Fluid fluid, long amount) {
         if (isValidSlot(slot)) {
             tanks.get(slot).setFluid(0, fluid, amount);
         }
     }
 
     @Override
-    public int getAmount(int slot) {
+    public long getAmount(int slot) {
         return isValidSlot(slot) ? tanks.get(slot).getAmount(0) : 0;
     }
 
     @Override
-    public void setAmount(int slot, int amount) {
+    public void setAmount(int slot, long amount) {
         if (isValidSlot(slot)) {
             tanks.get(slot).setAmount(0, amount);
         }
     }
 
     @Override
-    public int getCapacity(int slot) {
+    public long getCapacity(int slot) {
         return isValidSlot(slot) ? tanks.get(slot).getCapacity(0) : 0;
     }
 

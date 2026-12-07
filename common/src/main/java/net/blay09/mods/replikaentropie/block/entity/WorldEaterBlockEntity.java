@@ -13,10 +13,7 @@ import net.blay09.mods.replikaentropie.menu.WorldEaterMenu;
 import net.blay09.mods.replikaentropie.network.protocol.ParticleTrailMessage;
 import net.blay09.mods.replikaentropie.power.MakeshiftPsu;
 import net.blay09.mods.replikaentropie.tag.ModBlockTags;
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.core.NonNullList;
+import net.minecraft.core.*;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -111,8 +108,8 @@ public class WorldEaterBlockEntity extends BlockEntity implements BalmContainerP
                 case WorldEaterMenu.DATA_DESTROYING_TIME -> state == State.DESTROYING ? stateTicks : 0;
                 case WorldEaterMenu.DATA_MAX_DESTROYING_TIME -> currentMaxDestroyTicks;
                 case WorldEaterMenu.DATA_CURRENT_DESTROY_SLOT -> currentDestroySlot;
-                case WorldEaterMenu.DATA_CURRENT_POWER -> energyStorage.getEnergy();
-                case WorldEaterMenu.DATA_MAX_POWER -> energyStorage.getCapacity();
+                case WorldEaterMenu.DATA_CURRENT_POWER -> Math.toIntExact(energyStorage.getEnergy());
+                case WorldEaterMenu.DATA_MAX_POWER -> Math.toIntExact(energyStorage.getCapacity());
                 case WorldEaterMenu.DATA_OVERHEATED -> energyStorage.isOverheated(level) ? 1 : 0;
                 default -> 0;
             };
@@ -256,10 +253,9 @@ public class WorldEaterBlockEntity extends BlockEntity implements BalmContainerP
                             final var targetPos = scannedPositions.get(currentDestroySlot);
                             final var targetState = level.getBlockState(targetPos);
                             if (isQuestionablyEdibleBlock(level, targetPos, targetState)) {
-                                final var breakSound = targetState.getSoundType().getBreakSound();
+                                targetState.getSounds(level).breakSound().ifPresent(breakSound -> level.playSound(null, worldPosition, breakSound, SoundSource.BLOCKS, 0.5f, (float) (0.5 + Math.random())));
                                 level.removeBlock(targetPos, false);
-                                level.playSound(null, worldPosition, breakSound, SoundSource.BLOCKS, 0.5f, (float) (0.5 + Math.random()));
-                                Block.getDrops(targetState, level, targetPos, null)
+                                Block.getDrops(targetState, level, targetPos, null, null, ItemStack.EMPTY)
                                         .forEach(this::insertOrBuffer);
                             }
                             previewContainer.setItem(currentDestroySlot, ItemStack.EMPTY);
@@ -429,7 +425,7 @@ public class WorldEaterBlockEntity extends BlockEntity implements BalmContainerP
     }
 
     @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+    public CompoundTag getUpdateTag(HolderGetter.Provider registries) {
         return BalmBlockEntityUtils.createUpdateTag(registries, this::saveAdditional);
     }
 

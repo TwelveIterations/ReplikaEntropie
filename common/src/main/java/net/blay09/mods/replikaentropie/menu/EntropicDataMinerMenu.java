@@ -5,17 +5,12 @@ import net.blay09.mods.replikaentropie.block.entity.EntropicDataMinerBlockEntity
 import net.blay09.mods.replikaentropie.menu.slot.OutputSlot;
 import net.blay09.mods.replikaentropie.menu.slot.ReadonlySlot;
 import net.blay09.mods.replikaentropie.power.MakeshiftPsu;
-import net.blay09.mods.replikaentropie.util.QuickMove;
-import net.minecraft.util.Mth;
+import net.blay09.mods.balm.world.inventory.QuickMove;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.inventory.ContainerData;
-import net.minecraft.world.inventory.ContainerLevelAccess;
-import net.minecraft.world.inventory.MenuType;
-import net.minecraft.world.inventory.SimpleContainerData;
+import net.minecraft.world.inventory.*;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
 
@@ -56,7 +51,7 @@ public class EntropicDataMinerMenu extends AbstractContainerMenu implements Make
 
         for (int row = 0; row < 2; row++) {
             for (int column = 0; column < 4; column++) {
-                addSlot(new ReadonlySlot(eventHistoryContainer, column + row * 4, 79 + column * 21, 24 + row * 21));
+                addSlot(new ReadonlySlot(eventHistoryContainer, column + row * 4, 79 + column * 21, 24 + row * 21, Slot.Section.CONTAINER));
             }
         }
 
@@ -78,7 +73,7 @@ public class EntropicDataMinerMenu extends AbstractContainerMenu implements Make
             return 0f;
         }
 
-        return Mth.clamp(data.get(DATA_CURRENT_POWER) / (float) maxPower, 0f, 1f);
+        return Math.clamp(data.get(DATA_CURRENT_POWER) / (float) maxPower, 0f, 1f);
     }
 
     public int getCurrentPower() {

@@ -16,10 +16,7 @@ import net.blay09.mods.replikaentropie.menu.BiomassIncubatorMenu;
 import net.blay09.mods.replikaentropie.power.MakeshiftPsu;
 import net.blay09.mods.replikaentropie.recipe.BiomassIncubatorRecipe;
 import net.blay09.mods.replikaentropie.tag.ModItemTags;
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.core.NonNullList;
+import net.minecraft.core.*;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
@@ -27,7 +24,6 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.util.Mth;
 import net.minecraft.util.Unit;
 import net.minecraft.world.Container;
 import net.minecraft.world.ContainerHelper;
@@ -91,7 +87,7 @@ public class BiomassIncubatorBlockEntity extends BlockEntity implements BalmCont
     private final DefaultFluidTank waterTank = new DefaultFluidTank(3 * FluidUnits.BUCKET) {
         @Override
         public boolean canFill(int slot, Fluid fluid) {
-            return super.canFill(slot, fluid) && fluid.isSame(Fluids.WATER);
+            return super.canFill(slot, fluid) && fluid == Fluids.WATER;
         }
     };
     private final MakeshiftPsu energyStorage = new MakeshiftPsu(0, ENERGY_CAPACITY, ENERGY_INPUT_RATE, 0) {
@@ -112,12 +108,12 @@ public class BiomassIncubatorBlockEntity extends BlockEntity implements BalmCont
         @Override
         public int get(int index) {
             return switch (index) {
-                case BiomassIncubatorMenu.DATA_WATER_TANK -> FluidUnits.toMillibuckets(waterTank.getAmount(0));
-                case BiomassIncubatorMenu.DATA_MAX_WATER_TANK -> FluidUnits.toMillibuckets(waterTank.getCapacity(0));
+                case BiomassIncubatorMenu.DATA_WATER_TANK -> Math.toIntExact(FluidUnits.toMillibuckets(waterTank.getAmount(0)));
+                case BiomassIncubatorMenu.DATA_MAX_WATER_TANK -> Math.toIntExact(FluidUnits.toMillibuckets(waterTank.getCapacity(0)));
                 case BiomassIncubatorMenu.DATA_GROWTH_TIME -> growthTicks;
                 case BiomassIncubatorMenu.DATA_MAX_GROWTH_TIME -> GROWTH_TICKS;
-                case BiomassIncubatorMenu.DATA_CURRENT_POWER -> energyStorage.getEnergy();
-                case BiomassIncubatorMenu.DATA_MAX_POWER -> energyStorage.getCapacity();
+                case BiomassIncubatorMenu.DATA_CURRENT_POWER -> Math.toIntExact(energyStorage.getEnergy());
+                case BiomassIncubatorMenu.DATA_MAX_POWER -> Math.toIntExact(energyStorage.getCapacity());
                 case BiomassIncubatorMenu.DATA_OVERHEATED -> energyStorage.isOverheated(level) ? 1 : 0;
                 default -> 0;
             };
@@ -266,7 +262,7 @@ public class BiomassIncubatorBlockEntity extends BlockEntity implements BalmCont
     }
 
     @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+    public CompoundTag getUpdateTag(HolderGetter.Provider registries) {
         return BalmBlockEntityUtils.createUpdateTag(registries, this::saveAdditional);
     }
 
@@ -325,6 +321,6 @@ public class BiomassIncubatorBlockEntity extends BlockEntity implements BalmCont
     }
 
     public float getGrowthProgress() {
-        return Mth.clamp(growthTicks / (float) GROWTH_TICKS, 0f, 1f);
+        return Math.clamp(growthTicks / (float) GROWTH_TICKS, 0f, 1f);
     }
 }

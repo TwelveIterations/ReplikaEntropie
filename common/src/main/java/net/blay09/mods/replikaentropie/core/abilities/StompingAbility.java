@@ -15,7 +15,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
-import org.jetbrains.annotations.Nullable;
 
 import static net.blay09.mods.replikaentropie.ReplikaEntropie.id;
 
@@ -89,7 +88,7 @@ public class StompingAbility implements Ability {
             return;
         }
 
-        var breakSound = SoundEvents.STONE_BREAK;
+        var breakSound = SoundEvents.STONE.breakSound();
         final var pos = center.mutable();
         for (int x = -radius; x <= radius; x++) {
             for (int z = -radius; z <= radius; z++) {
@@ -99,7 +98,7 @@ public class StompingAbility implements Ability {
                     final var state = level.getBlockState(pos);
 
                     if (canStomp(level, pos, state)) {
-                        breakSound = state.getSoundType().getBreakSound();
+                        breakSound = state.getSounds(level).breakSound();
 
                         final var abovePos = pos.above();
                         final var aboveState = level.getBlockState(abovePos);
@@ -116,7 +115,7 @@ public class StompingAbility implements Ability {
             }
         }
 
-        serverLevel.playSound(null, center, breakSound, SoundSource.PLAYERS, 1f, 0.8f);
+        breakSound.ifPresent(sound -> serverLevel.playSound(null, center, sound, SoundSource.PLAYERS, 1f, 0.8f));
     }
 
     private static boolean canStomp(Level level, BlockPos pos, BlockState state) {

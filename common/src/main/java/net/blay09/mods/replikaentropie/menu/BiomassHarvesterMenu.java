@@ -4,8 +4,7 @@ import net.blay09.mods.replikaentropie.block.entity.BiomassHarvesterBlockEntity;
 import net.blay09.mods.replikaentropie.core.harvester.BiomassHarvesterLogic;
 import net.blay09.mods.replikaentropie.menu.slot.BiomassHarvesterToolSlot;
 import net.blay09.mods.replikaentropie.power.MakeshiftPsu;
-import net.blay09.mods.replikaentropie.util.QuickMove;
-import net.minecraft.util.Mth;
+import net.blay09.mods.balm.world.inventory.QuickMove;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
@@ -46,12 +45,12 @@ public class BiomassHarvesterMenu extends AbstractContainerMenu implements Makes
 
         for (int i = 0; i < 3; i++) {
             for (int j = 0; j < 9; j++) {
-                addSlot(new Slot(inventory, j + i * 9 + 9, 8 + j * 18, 125 + i * 18));
+                addSlot(new Slot(inventory, j + i * 9 + 9, 8 + j * 18, 125 + i * 18, Slot.Section.INVENTORY));
             }
         }
 
         for (int i = 0; i < 9; i++) {
-            addSlot(new Slot(inventory, i, 8 + i * 18, 183));
+            addSlot(new Slot(inventory, i, 8 + i * 18, 183, Slot.Section.HOTBAR));
         }
 
         quickMove = QuickMove.create(this, this::moveItemStackTo)
@@ -84,7 +83,7 @@ public class BiomassHarvesterMenu extends AbstractContainerMenu implements Makes
             return 0f;
         }
 
-        return Mth.clamp(data.get(DATA_CURRENT_POWER) / (float) maxPower, 0f, 1f);
+        return Math.clamp(data.get(DATA_CURRENT_POWER) / (float) maxPower, 0f, 1f);
     }
 
     public int getCurrentPower() {

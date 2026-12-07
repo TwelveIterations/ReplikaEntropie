@@ -4,12 +4,11 @@ import net.blay09.mods.balm.Balm;
 import net.blay09.mods.replikaentropie.ReplikaEntropie;
 import net.blay09.mods.replikaentropie.core.nonogram.NonogramState;
 import net.blay09.mods.replikaentropie.registry.Research;
-import net.blay09.mods.replikaentropie.registry.ModDynamicRegistries;
+import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 
@@ -52,20 +51,16 @@ public class PersistentResearchManager implements ResearchManager {
     }
 
     @Override
-    public void updateResearch(Player player, Identifier id, ResearchState state) {
+    public void updateResearch(Player player, Holder.Reference<Research> research, ResearchState state) {
         final var modData = getPersistentData(player);
         final var researchTag = modData.getCompoundOrEmpty(TAG_RESEARCH);
-        researchTag.putInt(id.toString(), state.ordinal());
+        researchTag.putInt(research.key().identifier().toString(), state.ordinal());
         modData.put(TAG_RESEARCH, researchTag);
 
         if (state == ResearchState.UNLOCKED && player instanceof ServerPlayer serverPlayer
-                && player.level() instanceof ServerLevel serverLevel) {
-            ModDynamicRegistries.research(serverLevel.registryAccess()).get(id).ifPresent(researchHolder -> {
-                final var research = researchHolder.value();
-                if (research.type() == Research.Type.CRAFTING) {
-                    serverPlayer.awardRecipesByKey(research.unlockedRecipes().stream().map(it -> ResourceKey.create(Registries.RECIPE, it)).toList());
-                }
-            });
+                && research.value().type() == Research.Type.CRAFTING) {
+            serverPlayer.awardRecipesByKey(research.value().unlockedRecipes().stream()
+                    .map(it -> ResourceKey.create(Registries.RECIPE, it)).toList());
         }
     }
 

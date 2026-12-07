@@ -30,7 +30,7 @@ public class ClientDataNotifications {
 
     public static void render(GuiGraphicsExtractor guiGraphics, int x, int y, float delta, boolean centered) {
         if (dataCollectedTimeLeft > 0) {
-            final var alpha = (int) Math.floor(Mth.clamp(dataCollectedTimeLeft / DATA_COLLECTED_TIME, 0f, 1f) * 255);
+            final var alpha = (int) Math.floor(Math.clamp(dataCollectedTimeLeft / DATA_COLLECTED_TIME, 0f, 1f) * 255);
             if (alpha > 10) {
                 final var text = Component.translatable("gui.replikaentropie.data_collected", dataCollected);
                 final var font = Minecraft.getInstance().font;

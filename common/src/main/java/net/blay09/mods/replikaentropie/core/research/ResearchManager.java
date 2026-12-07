@@ -1,6 +1,8 @@
 package net.blay09.mods.replikaentropie.core.research;
 
 import net.blay09.mods.replikaentropie.core.nonogram.NonogramState;
+import net.blay09.mods.replikaentropie.registry.Research;
+import net.minecraft.core.Holder;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
 import org.jetbrains.annotations.Nullable;
@@ -13,7 +15,7 @@ public interface ResearchManager {
 
     Optional<NonogramState> getNonogramState(Player player, Identifier id);
 
-    void updateResearch(Player player, Identifier id, ResearchState state);
+    void updateResearch(Player player, Holder.Reference<Research> research, ResearchState state);
 
     void updateNonogram(Player player, Identifier id, NonogramState state);
 
