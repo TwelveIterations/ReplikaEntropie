@@ -1,11 +1,11 @@
 package net.blay09.mods.replikaentropie.block.entity;
 
-import net.blay09.mods.replikaentropie.FluidUnits;
 import net.blay09.mods.balm.platform.energy.BalmEnergyStorageProvider;
 import net.blay09.mods.balm.platform.energy.EnergyStorage;
 import net.blay09.mods.balm.platform.fluid.BalmFluidTankProvider;
 import net.blay09.mods.balm.platform.fluid.DefaultFluidTank;
 import net.blay09.mods.balm.platform.fluid.FluidTank;
+import net.blay09.mods.balm.platform.fluid.FluidVolume;
 import net.blay09.mods.balm.world.BalmContainerProvider;
 import net.blay09.mods.balm.world.BalmMenuProvider;
 import net.blay09.mods.balm.world.ContainerUtils;
@@ -84,7 +84,7 @@ public class BiomassIncubatorBlockEntity extends BlockEntity implements BalmCont
     private final Container seedsContainer = new SubContainer(backingContainer, 1, 2);
     private final Container soilContainer = new SubContainer(backingContainer, 2, 3);
     private final SubContainer outputContainer = new SubContainer(backingContainer, 3, 7);
-    private final DefaultFluidTank waterTank = new DefaultFluidTank(3 * FluidUnits.BUCKET) {
+    private final DefaultFluidTank waterTank = new DefaultFluidTank(FluidVolume.buckets(3)) {
         @Override
         public boolean canFill(int slot, Fluid fluid) {
             return super.canFill(slot, fluid) && fluid == Fluids.WATER;
@@ -108,8 +108,8 @@ public class BiomassIncubatorBlockEntity extends BlockEntity implements BalmCont
         @Override
         public int get(int index) {
             return switch (index) {
-                case BiomassIncubatorMenu.DATA_WATER_TANK -> Math.toIntExact(FluidUnits.toMillibuckets(waterTank.getAmount(0)));
-                case BiomassIncubatorMenu.DATA_MAX_WATER_TANK -> Math.toIntExact(FluidUnits.toMillibuckets(waterTank.getCapacity(0)));
+                case BiomassIncubatorMenu.DATA_WATER_TANK -> Math.toIntExact(waterTank.getAmountAs(0, FluidVolume.Unit.MILLIBUCKETS).amount());
+                case BiomassIncubatorMenu.DATA_MAX_WATER_TANK -> Math.toIntExact(waterTank.getCapacityAs(0, FluidVolume.Unit.MILLIBUCKETS).amount());
                 case BiomassIncubatorMenu.DATA_GROWTH_TIME -> growthTicks;
                 case BiomassIncubatorMenu.DATA_MAX_GROWTH_TIME -> GROWTH_TICKS;
                 case BiomassIncubatorMenu.DATA_CURRENT_POWER -> Math.toIntExact(energyStorage.getEnergy());
@@ -155,15 +155,15 @@ public class BiomassIncubatorBlockEntity extends BlockEntity implements BalmCont
 
     private void processBuckets() {
         final var waterBucket = waterContainer.getItem(0);
-        if (waterBucket.is(Items.WATER_BUCKET) && waterTank.getAmount(0) + FluidUnits.BUCKET <= waterTank.getCapacity(0)) {
-            waterTank.fill(0, Fluids.WATER, FluidUnits.BUCKET, false);
+        if (waterBucket.is(Items.WATER_BUCKET) && waterTank.getAmountAsVolume(0).plus(FluidVolume.BUCKET).isAtMost(waterTank.getCapacityAsVolume(0))) {
+            waterTank.fill(0, Fluids.WATER, FluidVolume.BUCKET, false);
             waterContainer.setItem(0, new ItemStack(Items.BUCKET));
             setChanged();
         }
     }
 
     private boolean hasWater(BiomassIncubatorRecipe recipe) {
-        return waterTank.getAmount(0) >= (long) recipe.water() * FluidUnits.MILLIBUCKET;
+        return waterTank.getAmountAsVolume(0).isAtLeast(FluidVolume.millibuckets(recipe.water()));
     }
 
     private void processGrowth() {
@@ -206,7 +206,7 @@ public class BiomassIncubatorBlockEntity extends BlockEntity implements BalmCont
         }
 
         final var biomassIncubatorRecipe = recipe.get();
-        waterTank.drain(0, Fluids.WATER, biomassIncubatorRecipe.water() * FluidUnits.MILLIBUCKET, false);
+        waterTank.drain(0, Fluids.WATER, FluidVolume.millibuckets(biomassIncubatorRecipe.water()), false);
         insertOrBuffer(biomassIncubatorRecipe.result().create());
         growthTicks = 0;
         setChanged();
@@ -242,7 +242,7 @@ public class BiomassIncubatorBlockEntity extends BlockEntity implements BalmCont
     protected void loadAdditional(ValueInput input) {
         backingContainer.getItems().clear();
         ContainerHelper.loadAllItems(input, backingContainer.getItems());
-        input.child("WaterTank").ifPresent(tankInput -> FluidUnits.deserialize(waterTank, tankInput, waterTank.getCapacity(0)));
+        input.child("WaterTank").ifPresent(waterTank::deserialize);
         outputBuffer.clear();
         input.child("OutputBuffer").ifPresent(child -> ContainerHelper.loadAllItems(child, outputBuffer));
 
@@ -253,7 +253,7 @@ public class BiomassIncubatorBlockEntity extends BlockEntity implements BalmCont
     @Override
     protected void saveAdditional(ValueOutput output) {
         ContainerHelper.saveAllItems(output, backingContainer.getItems());
-        FluidUnits.serialize(waterTank, output.child("WaterTank"));
+        waterTank.serialize(output.child("WaterTank"));
         ContainerHelper.saveAllItems(output.child("OutputBuffer"), outputBuffer);
 
         output.putInt("GrowthTicks", growthTicks);

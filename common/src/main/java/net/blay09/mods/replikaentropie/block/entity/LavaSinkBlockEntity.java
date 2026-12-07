@@ -1,9 +1,9 @@
 package net.blay09.mods.replikaentropie.block.entity;
 
-import net.blay09.mods.replikaentropie.FluidUnits;
 import net.blay09.mods.balm.Balm;
 import net.blay09.mods.balm.platform.capabilities.CommonCapabilities;
 import net.blay09.mods.balm.platform.fluid.DefaultFluidTank;
+import net.blay09.mods.balm.platform.fluid.FluidVolume;
 import net.blay09.mods.balm.world.BalmMenuProvider;
 import net.blay09.mods.balm.world.BalmContainerProvider;
 import net.blay09.mods.balm.world.DefaultContainer;
@@ -37,8 +37,8 @@ public class LavaSinkBlockEntity extends BlockEntity implements BalmContainerPro
     public static final int BUCKET_SLOT = 1;
     public static final int CONTAINER_SIZE = 2;
     public static final int PROCESSING_TICKS = 50;
-    public static final long LAVA_PER_OPERATION = 250 * FluidUnits.MILLIBUCKET;
-    public static final long LAVA_CAPACITY = 4 * FluidUnits.BUCKET;
+    public static final FluidVolume LAVA_PER_OPERATION = FluidVolume.millibuckets(250);
+    public static final FluidVolume LAVA_CAPACITY = FluidVolume.buckets(4);
 
     private final DefaultContainer backingContainer = new DefaultContainer(CONTAINER_SIZE) {
         @Override
@@ -77,8 +77,8 @@ public class LavaSinkBlockEntity extends BlockEntity implements BalmContainerPro
             return switch (index) {
                 case LavaSinkMenu.DATA_PROCESSING_TICKS -> processingTicks;
                 case LavaSinkMenu.DATA_MAX_PROCESSING_TICKS -> PROCESSING_TICKS;
-                case LavaSinkMenu.DATA_LAVA_TANK -> Math.toIntExact(FluidUnits.toMillibuckets(lavaTank.getAmount(0)));
-                case LavaSinkMenu.DATA_MAX_LAVA_TANK -> Math.toIntExact(FluidUnits.toMillibuckets(lavaTank.getCapacity(0)));
+                case LavaSinkMenu.DATA_LAVA_TANK -> Math.toIntExact(lavaTank.getAmountAs(0, FluidVolume.Unit.MILLIBUCKETS).amount());
+                case LavaSinkMenu.DATA_MAX_LAVA_TANK -> Math.toIntExact(lavaTank.getCapacityAs(0, FluidVolume.Unit.MILLIBUCKETS).amount());
                 default -> 0;
             };
         }
@@ -126,13 +126,13 @@ public class LavaSinkBlockEntity extends BlockEntity implements BalmContainerPro
 
     private boolean canGenerateLava() {
         final var inputStack = backingContainer.getItem(INPUT_SLOT);
-        return inputStack.is(Items.COBBLESTONE) && lavaTank.getAmount(0) + LAVA_PER_OPERATION <= lavaTank.getCapacity(0);
+        return inputStack.is(Items.COBBLESTONE) && lavaTank.getAmountAsVolume(0).plus(LAVA_PER_OPERATION).isAtMost(lavaTank.getCapacityAs(0, FluidVolume.Unit.platform()));
     }
 
     private void fillBuckets() {
         final var bucketStack = backingContainer.getItem(BUCKET_SLOT);
-        if (bucketStack.is(Items.BUCKET) && bucketStack.count() == 1 && lavaTank.getAmount(0) >= FluidUnits.BUCKET) {
-            lavaTank.drain(0, Fluids.LAVA, FluidUnits.BUCKET, false);
+        if (bucketStack.is(Items.BUCKET) && bucketStack.count() == 1 && lavaTank.getAmountAsVolume(0).isAtLeast(FluidVolume.BUCKET)) {
+            lavaTank.drain(0, Fluids.LAVA, FluidVolume.BUCKET, false);
             backingContainer.setItem(BUCKET_SLOT, new ItemStack(Items.LAVA_BUCKET));
             setChanged();
         }
@@ -147,7 +147,7 @@ public class LavaSinkBlockEntity extends BlockEntity implements BalmContainerPro
             final var blockEntity = level.getBlockEntity(currentPos);
             if (blockEntity instanceof FragmentalHeaterBlockEntity fragmentalHeaterBlockEntity) {
                 if (fragmentalHeaterBlockEntity.adjustTemperature(0.1f)) {
-                    lavaTank.drain(0, Fluids.LAVA, FluidUnits.MILLIBUCKET, false);
+                    lavaTank.drain(0, Fluids.LAVA, FluidVolume.MILLIBUCKET, false);
                     setChanged();
                 }
                 return;
@@ -182,14 +182,14 @@ public class LavaSinkBlockEntity extends BlockEntity implements BalmContainerPro
     @Override
     protected void loadAdditional(ValueInput input) {
         ContainerHelper.loadAllItems(input, backingContainer.getItems());
-        input.child("LavaTank").ifPresent(tankInput -> FluidUnits.deserialize(lavaTank, tankInput, lavaTank.getCapacity(0)));
+        input.child("LavaTank").ifPresent(lavaTank::deserialize);
         processingTicks = input.getIntOr("ProcessingTicks", 0);
     }
 
     @Override
     protected void saveAdditional(ValueOutput output) {
         ContainerHelper.saveAllItems(output, backingContainer.getItems());
-        FluidUnits.serialize(lavaTank, output.child("LavaTank"));
+        lavaTank.serialize(output.child("LavaTank"));
         output.putInt("ProcessingTicks", processingTicks);
     }
 

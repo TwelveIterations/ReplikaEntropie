@@ -1,9 +1,9 @@
 package net.blay09.mods.replikaentropie.block.entity;
 
-import net.blay09.mods.replikaentropie.FluidUnits;
 import net.blay09.mods.balm.platform.fluid.BalmFluidTankProvider;
 import net.blay09.mods.balm.platform.fluid.DefaultFluidTank;
 import net.blay09.mods.balm.platform.fluid.FluidTank;
+import net.blay09.mods.balm.platform.fluid.FluidVolume;
 import net.blay09.mods.balm.world.BalmMenuProvider;
 import net.blay09.mods.balm.world.DefaultContainer;
 import net.blay09.mods.balm.world.SubContainer;
@@ -36,13 +36,13 @@ public class LavascrapBlockEntity extends AbstractScrapGeneratorBlockEntity impl
     private final Container waterInputContainer = new SubContainer(backingContainer, 1, 2);
     private final Container lavaInputContainer = new SubContainer(backingContainer, 2, 3);
 
-    private final DefaultFluidTank waterTank = new DefaultFluidTank(3 * FluidUnits.BUCKET) {
+    private final DefaultFluidTank waterTank = new DefaultFluidTank(FluidVolume.buckets(3)) {
         @Override
         public boolean canFill(int slot, Fluid fluid) {
             return super.canFill(slot, fluid) && fluid == Fluids.WATER;
         }
     };
-    private final DefaultFluidTank lavaTank = new DefaultFluidTank(3 * FluidUnits.BUCKET) {
+    private final DefaultFluidTank lavaTank = new DefaultFluidTank(FluidVolume.buckets(3)) {
         @Override
         public boolean canFill(int slot, Fluid fluid) {
             return super.canFill(slot, fluid) && fluid == Fluids.LAVA;
@@ -56,10 +56,10 @@ public class LavascrapBlockEntity extends AbstractScrapGeneratorBlockEntity impl
             return switch (index) {
                 case LavascrapMenu.DATA_PROCESSING_TICKS -> processingTicks;
                 case LavascrapMenu.DATA_MAX_PROCESSING_TICKS -> PROCESSING_TICKS;
-                case LavascrapMenu.DATA_WATER_TANK -> Math.toIntExact(FluidUnits.toMillibuckets(waterTank.getAmount(0)));
-                case LavascrapMenu.DATA_MAX_WATER_TANK -> Math.toIntExact(FluidUnits.toMillibuckets(waterTank.getCapacity(0)));
-                case LavascrapMenu.DATA_LAVA_TANK -> Math.toIntExact(FluidUnits.toMillibuckets(lavaTank.getAmount(0)));
-                case LavascrapMenu.DATA_MAX_LAVA_TANK -> Math.toIntExact(FluidUnits.toMillibuckets(lavaTank.getCapacity(0)));
+                case LavascrapMenu.DATA_WATER_TANK -> Math.toIntExact(waterTank.getAmountAs(0, FluidVolume.Unit.MILLIBUCKETS).amount());
+                case LavascrapMenu.DATA_MAX_WATER_TANK -> Math.toIntExact(waterTank.getCapacityAs(0, FluidVolume.Unit.MILLIBUCKETS).amount());
+                case LavascrapMenu.DATA_LAVA_TANK -> Math.toIntExact(lavaTank.getAmountAs(0, FluidVolume.Unit.MILLIBUCKETS).amount());
+                case LavascrapMenu.DATA_MAX_LAVA_TANK -> Math.toIntExact(lavaTank.getCapacityAs(0, FluidVolume.Unit.MILLIBUCKETS).amount());
                 default -> 0;
             };
         }
@@ -114,15 +114,15 @@ public class LavascrapBlockEntity extends AbstractScrapGeneratorBlockEntity impl
 
     private void processBuckets() {
         final var waterBucket = waterInputContainer.getItem(0);
-        if (waterBucket.is(Items.WATER_BUCKET) && waterTank.getAmount(0) + FluidUnits.BUCKET <= waterTank.getCapacity(0)) {
-            waterTank.fill(0, Fluids.WATER, FluidUnits.BUCKET, false);
+        if (waterBucket.is(Items.WATER_BUCKET) && waterTank.getAmountAsVolume(0).plus(FluidVolume.BUCKET).isAtMost(waterTank.getCapacityAsVolume(0))) {
+            waterTank.fill(0, Fluids.WATER, FluidVolume.BUCKET, false);
             waterInputContainer.setItem(0, new ItemStack(Items.BUCKET));
             setChanged();
         }
 
         final var lavaBucket = lavaInputContainer.getItem(0);
-        if (lavaBucket.is(Items.LAVA_BUCKET) && lavaTank.getAmount(0) + FluidUnits.BUCKET <= lavaTank.getCapacity(0)) {
-            lavaTank.fill(0, Fluids.LAVA, FluidUnits.BUCKET, false);
+        if (lavaBucket.is(Items.LAVA_BUCKET) && lavaTank.getAmountAsVolume(0).plus(FluidVolume.BUCKET).isAtMost(lavaTank.getCapacityAsVolume(0))) {
+            lavaTank.fill(0, Fluids.LAVA, FluidVolume.BUCKET, false);
             lavaInputContainer.setItem(0, new ItemStack(Items.BUCKET));
             setChanged();
         }
@@ -135,26 +135,26 @@ public class LavascrapBlockEntity extends AbstractScrapGeneratorBlockEntity impl
 
     @Override
     protected boolean hasInputResources() {
-        return waterTank.getAmount(0) >= FluidUnits.BUCKET && lavaTank.getAmount(0) >= FluidUnits.BUCKET;
+        return waterTank.getAmountAsVolume(0).isAtLeast(FluidVolume.BUCKET) && lavaTank.getAmountAsVolume(0).isAtLeast(FluidVolume.BUCKET);
     }
 
     @Override
     protected ItemStack consumeResourcesAndCreateInput() {
-        waterTank.drain(0, Fluids.WATER, FluidUnits.BUCKET, false);
-        lavaTank.drain(0, Fluids.LAVA, FluidUnits.BUCKET, false);
+        waterTank.drain(0, Fluids.WATER, FluidVolume.BUCKET, false);
+        lavaTank.drain(0, Fluids.LAVA, FluidVolume.BUCKET, false);
         return new ItemStack(Items.OBSIDIAN);
     }
 
     @Override
     protected void loadAdditional(ValueInput input) {
-        input.child("WaterTank").ifPresent(tankInput -> FluidUnits.deserialize(waterTank, tankInput, waterTank.getCapacity(0)));
-        input.child("LavaTank").ifPresent(tankInput -> FluidUnits.deserialize(lavaTank, tankInput, lavaTank.getCapacity(0)));
+        input.child("WaterTank").ifPresent(waterTank::deserialize);
+        input.child("LavaTank").ifPresent(lavaTank::deserialize);
     }
 
     @Override
     protected void saveAdditional(ValueOutput output) {
-        FluidUnits.serialize(waterTank, output.child("WaterTank"));
-        FluidUnits.serialize(lavaTank, output.child("LavaTank"));
+        waterTank.serialize(output.child("WaterTank"));
+        lavaTank.serialize(output.child("LavaTank"));
     }
 
     public BalmMenuProvider<Unit> getMenuProvider() {

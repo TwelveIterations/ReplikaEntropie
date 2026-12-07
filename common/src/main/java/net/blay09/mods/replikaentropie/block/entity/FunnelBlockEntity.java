@@ -1,11 +1,11 @@
 package net.blay09.mods.replikaentropie.block.entity;
 
-import net.blay09.mods.replikaentropie.FluidUnits;
 import net.blay09.mods.balm.Balm;
 import net.blay09.mods.balm.platform.capabilities.CommonCapabilities;
 import net.blay09.mods.balm.platform.fluid.BalmFluidTankProvider;
 import net.blay09.mods.balm.platform.fluid.DefaultFluidTank;
 import net.blay09.mods.balm.platform.fluid.FluidTank;
+import net.blay09.mods.balm.platform.fluid.FluidVolume;
 import net.blay09.mods.replikaentropie.block.FunnelBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -18,7 +18,7 @@ import net.minecraft.world.level.storage.ValueOutput;
 import org.jspecify.annotations.Nullable;
 
 public class FunnelBlockEntity extends BlockEntity implements BalmFluidTankProvider {
-    private static final long FLUID_CAPACITY = 4 * FluidUnits.BUCKET;
+    private static final FluidVolume FLUID_CAPACITY = FluidVolume.buckets(4);
 
     private final DefaultFluidTank fluidTank = new DefaultFluidTank(FLUID_CAPACITY) {
         @Override
@@ -88,12 +88,12 @@ public class FunnelBlockEntity extends BlockEntity implements BalmFluidTankProvi
 
     @Override
     protected void loadAdditional(ValueInput input) {
-        input.child("FluidTank").ifPresent(tankInput -> FluidUnits.deserialize(fluidTank, tankInput, fluidTank.getCapacity(0)));
+        input.child("FluidTank").ifPresent(fluidTank::deserialize);
     }
 
     @Override
     protected void saveAdditional(ValueOutput output) {
-        FluidUnits.serialize(fluidTank, output.child("FluidTank"));
+        fluidTank.serialize(output.child("FluidTank"));
     }
 
     @Override
